@@ -18,9 +18,9 @@ export const PERIOD_LABEL: Record<Period, string> = {
 
 // 指定した期間にデータが含まれるか判定
 export function inPeriod(date: Ymd, period: Period, today: Ymd): boolean {
-  if (period === "today") return date === today; // 🔥 dateにはいつの日付が入る？
+  if (period === "today") return date === today;
   if (period === "week")
-    return date >= startOfWeek(today) && date <= endOfWeek(today); // 🔥 dateには該当する週がすでに入っているの？いつ入った？
+    return date >= startOfWeek(today) && date <= endOfWeek(today);
   return date >= startOfMonth(today) && date <= endOfMonth(today);
 }
 
@@ -32,7 +32,7 @@ export function bucketByPeriod<T extends { date: Ymd }>(
   // データを日付の降順に並べる（a.date が b.date より古い場合: 1 それ以外の場合: -1）
   const sorted = [...items].sort((a, b) => (a.date < b.date ? 1 : -1));
   return {
-    today: sorted.filter((i) => inPeriod(i.date, "today", today)), // 🔥 各引数に何が入っていいて、何をしているのか？
+    today: sorted.filter((i) => inPeriod(i.date, "today", today)),
     week: sorted.filter((i) => inPeriod(i.date, "week", today)),
     month: sorted.filter((i) => inPeriod(i.date, "month", today)),
   };
