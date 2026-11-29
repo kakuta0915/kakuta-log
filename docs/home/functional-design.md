@@ -47,3 +47,23 @@
 | 17  | task-list               | 縦軸はタスク名、横軸は日付とし、「今月」「3ヶ月」で表示期間を切り替えられる。                              |
 | 17  | task-list               | 親タスクまたは子タスクの進捗が「進行中」のタスクのみ表示する。                                             |
 | 17  | task-list               | 表示対象のタスクが 0 件の場合は「タスクがありません。」と表示する。                                        |
+
+## 処理仕様
+
+| 対象 ID            | 処理内容                             | 関数名              | 引数                                   | 戻り値                         | 呼び出し場所         |
+| ------------------ | ------------------------------------ | ------------------- | -------------------------------------- | ------------------------------ | -------------------- |
+| output-list        | アウトプットデータを取得する         | `loadOutputs`       | `today: string`                        | `Loaded<OutputItem[]>`         | `page.tsx`           |
+| output-list        | アウトプットデータを期間別に分類する | `bucketByPeriod`    | `items: SummaryRow[]`, `today: string` | `Record<Period, SummaryRow[]>` | `Sections/index.tsx` |
+| learning-time-list | 学習記録を取得する                   | `loadStudySessions` | `today: string`                        | `Loaded<StudySession[]>`       | `page.tsx`           |
+| learning-time-list | 学習記録を期間別に分類する           | `bucketByPeriod`    | `items: SummaryRow[]`, `today: string` | `Record<Period, SummaryRow[]>` | `Sections/index.tsx` |
+| github-activity    | GitHub の活動データを取得する        | `loadContributions` | `today: string`                        | `Loaded<GhDay[]>`              | `page.tsx`           |
+| task-list          | ログイン状態を確認する               | `getSessionSafe`    | なし                                   | セッション情報または `null`    | `page.tsx`           |
+| task-list          | タスクデータを取得する               | `loadTasks`         | `today: string`                        | `Loaded<ParentTask[]>`         | `page.tsx`           |
+
+※戻り値は提示されたコードから推定したものを含みます。正確な型は各関数の定義を確認する必要があります。
+
+## メッセージ
+
+| No. | 対象 ID | 表示条件 | メッセージ |
+| --- | ------- | -------- | ---------- |
+|     |         |          |            |
