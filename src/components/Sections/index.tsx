@@ -3,7 +3,7 @@ import type { Loaded } from "@/lib/errors";
 import { bucketByPeriod } from "@/lib/aggregate";
 import { lastMonthKeys, monthKey } from "@/lib/date";
 import type { GhDay, BlogArticle, ParentTask, LearnSession } from "@/lib/types";
-import { ErrorMessage } from "@/components/Ui/Primitives";
+import { ErrorMessage } from "@/components";
 import { PeriodSummary, type SummaryRow } from "@/components/ui/PeriodSummary";
 import { GithubActivity } from "@/components/activity/GithubActivity";
 import { LearningTimeActivity } from "@/components/activity/LearningTimeActivity";
