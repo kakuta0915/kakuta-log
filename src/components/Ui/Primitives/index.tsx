@@ -28,29 +28,11 @@ export function SectionHeading({
   return (
     <h2
       id={id}
-      // 🔥🔥🔥🔥🔥🔥今ここ🔥🔥🔥🔥🔥🔥
-      className="font-bold text-xl md:max-lg:text-2xl lg:text-3xl"
-      // className="mb-3 mt-10 flex items-center gap-3  font-bold first:mt-0"
+      className="flex items-center gap-3 font-bold text-xl md:max-lg:text-2xl lg:text-3xl mt-6 md:max-lg:mt-7 lg:mt-8 mb-4 md:max-lg:mb-5 lg:mb-5"
     >
-      <span className="h-5 w-1 rounded-full bg-accent" />
+      <span className="self-stretch w-2.5 bg-accent" />
       {children}
     </h2>
-  );
-}
-
-export function Card({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`rounded-card border border-line bg-surface p-4 sm:p-5 ${className}`}
-    >
-      {children}
-    </div>
   );
 }
 
@@ -58,7 +40,7 @@ export function ErrorMessage({ children }: { children: ReactNode }) {
   return (
     <p
       role="alert"
-      className="rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger"
+      className="rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-base md:max-lg:text-base lg:text-lg text-danger"
     >
       {children}
     </p>
@@ -67,12 +49,16 @@ export function ErrorMessage({ children }: { children: ReactNode }) {
 
 export function EmptyMessage({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-muted">
+    <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-base md:max-lg:text-base lg:text-lg text-muted">
       {children}
     </p>
   );
 }
 
 export function Hint({ children }: { children: ReactNode }) {
-  return <p className="px-1 py-3 text-sm text-muted">{children}</p>;
+  return (
+    <p className="px-1 py-3 text-sm md:max-lg:text-sm lg:text-base text-muted">
+      {children}
+    </p>
+  );
 }

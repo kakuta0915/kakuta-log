@@ -5,8 +5,7 @@ export { default as Nav } from "./Nav";
 export {
   PageTitle,
   SectionHeading,
-  Card,
   ErrorMessage,
   EmptyMessage,
   Hint,
-} from "./ui/primitives";
+} from "./Ui/Primitives";

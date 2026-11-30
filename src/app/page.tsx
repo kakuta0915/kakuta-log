@@ -1,7 +1,6 @@
 import {
   PageTitle,
   SectionHeading,
-  Card,
   ErrorMessage,
   EmptyMessage,
   Hint,
@@ -19,18 +18,14 @@ export default async function Home() {
       <PageTitle sub="学習状況やタスクを確認できます">ホーム画面</PageTitle>
 
       <SectionHeading id="output">アウトプットセクション</SectionHeading>
-      <Card>アウトプットセクション</Card>
 
       <SectionHeading id="today-output">
         今日のアウトプットセクション
       </SectionHeading>
-      <Card>今日のアウトプットセクション</Card>
 
       <SectionHeading id="activity">活動状況セクション</SectionHeading>
-      <Card>活動状況セクション</Card>
 
       <SectionHeading id="tasks">タスクリストセクション</SectionHeading>
-      <Card>タスクリストセクション</Card>
 
       <ErrorMessage>エラーメッセージの表示確認</ErrorMessage>
 
