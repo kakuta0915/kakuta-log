@@ -5,8 +5,23 @@ import {
   EmptyMessage,
   Hint,
 } from "@/components";
+import { OutputSummary } from "@/components";
+import { loadOutputs, loadTasks } from "@/lib/data";
+import { todayJst } from "@/lib/date";
+import { getSessionSafe } from "@/lib/session";
 
 export default async function Home() {
+  const today = todayJst();
+  const session = await getSessionSafe();
+  const authed = Boolean(session);
+
+  const [outputs, study, github, tasks] = await Promise.all([
+    loadOutputs(today),
+    // loadStudySessions(today),
+    // loadContributions(today),
+    // タスクは認証済みの場合のみ取得・表示する
+    authed ? loadTasks(today) : Promise.resolve(null),
+  ]);
   return (
     <>
       <h1 className="bg-accent py-5 mb-5">ホーム画面</h1>
@@ -14,23 +29,16 @@ export default async function Home() {
       <div className="bg-coral py-5 mb-5">今日のアウトプットセクション</div>
       <div className="bg-sky py-5 mb-5">活動状況セクション</div>
       <div className="bg-danger py-5 mb-5">タスクリストセクション</div>
-
       <PageTitle sub="学習状況やタスクを確認できます">ホーム画面</PageTitle>
 
+      {/* 🔥🔥 アウトプット 🔥🔥 */}
       <SectionHeading id="output">アウトプットセクション</SectionHeading>
-
-      <SectionHeading id="today-output">
-        今日のアウトプットセクション
-      </SectionHeading>
+      <OutputSummary result={outputs} today={today} />
 
       <SectionHeading id="activity">活動状況セクション</SectionHeading>
-
       <SectionHeading id="tasks">タスクリストセクション</SectionHeading>
-
       <ErrorMessage>エラーメッセージの表示確認</ErrorMessage>
-
       <EmptyMessage>データがない場合の表示確認</EmptyMessage>
-
       <Hint>補足情報の表示確認</Hint>
     </>
   );

@@ -1,6 +1,8 @@
 export { default as Header } from "./Layouts/Header";
 export { default as Nav } from "./Nav";
-// export { default as Sections } from "./Sections";
+export { OutputSummary, LearningSummary } from "./Sections";
+export type { SummaryRow } from "./Ui/PeriodSummary";
+import { PeriodSummary } from "./Ui/PeriodSummary";
 
 export {
   PageTitle,
