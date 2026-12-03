@@ -46,7 +46,8 @@ export function PeriodSummary({
 
   return (
     <div>
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      {/* 🔥🔥🔥🔥🔥🔥 ここから 🔥🔥🔥🔥🔥🔥 */}
+      <div className="bg-red-500 grid grid-cols-3 gap-2 sm:gap-3">
         {PERIODS.map((p) => {
           const active = p === period;
           return (
