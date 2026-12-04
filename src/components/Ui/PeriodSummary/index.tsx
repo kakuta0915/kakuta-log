@@ -34,10 +34,21 @@ export function PeriodSummary({
   const rows = buckets[period];
   const noun = kind === "output" ? "アウトプット" : "学習時間";
 
-  const value = (p: Period) =>
-    kind === "output"
-      ? `${buckets[p].length}件`
-      : `${formatHours(buckets[p].reduce((s, r) => s + (r.minutes ?? 0), 0))}時間`;
+  const value = (p: Period) => {
+    const number =
+      kind === "output"
+        ? buckets[p].length
+        : formatHours(buckets[p].reduce((s, r) => s + (r.minutes ?? 0), 0));
+
+    const unit = kind === "output" ? "件" : "時間";
+
+    return (
+      <>
+        <span className="text-2xl sm:text-3xl">{number}</span>
+        <span className="ml-1 md:ml-2 text-base md:text-xl">{unit}</span>
+      </>
+    );
+  };
 
   const cols =
     kind === "output"
@@ -46,9 +57,10 @@ export function PeriodSummary({
 
   return (
     <div>
-      {/* 🔥🔥🔥🔥🔥🔥 ここから 🔥🔥🔥🔥🔥🔥 */}
-      <div className="bg-red-500 grid grid-cols-3 gap-2 sm:gap-3">
+      <div className="grid grid-cols-3 gap-2 md:gap-3">
+        {/* p: "today", "week", "month" が順番に入る */}
         {PERIODS.map((p) => {
+          // p: ループしている期間と period: 現在選択されている期間を判定
           const active = p === period;
           return (
             <button
@@ -57,17 +69,17 @@ export function PeriodSummary({
               type="button"
               aria-pressed={active}
               onClick={() => setPeriod(p)}
-              className={`rounded-card border px-3 py-3 text-left transition-colors sm:px-4 ${
+              className={`rounded-card border px-2 pt-2 pb-6 md:px-4 md:pt-4 md:pb-8 text-left transition-colors ${
                 active
                   ? "border-accent bg-accent/10"
                   : "border-line bg-surface hover:border-accent/60"
               }`}
             >
-              <span className="block text-xs text-muted">
+              <span className="block text-sm md:max-lg:text-base lg:text-lg text-muted">
                 {PERIOD_LABEL[p]}
               </span>
               <span
-                className={`mt-0.5 block font-mono text-lg font-bold sm:text-2xl ${active ? "text-accent" : ""}`}
+                className={`mt-0.5 block text-center font-bold ${active ? "text-accent" : ""}`}
               >
                 {value(p)}
               </span>
@@ -76,7 +88,7 @@ export function PeriodSummary({
         })}
       </div>
 
-      <h3 id={`${prefix}-list-heading`} className="mb-2 mt-5 text-sm font-bold">
+      <h3 id={`${prefix}-list-heading`} className="mt-8 mb-5 font-bold">
         {PERIOD_LABEL[period]}の{noun}
       </h3>
 
@@ -89,10 +101,11 @@ export function PeriodSummary({
       ) : (
         <ul
           id={`${prefix}-list`}
-          className="fade-in max-h-[26rem] overflow-y-auto rounded-card border border-line bg-surface"
+          className="fade-in max-h-104 overflow-y-auto rounded-card border border-line bg-surface"
         >
           <li
-            className={`sticky top-0 hidden border-b border-line bg-surface2 px-4 py-2 text-xs text-muted md:grid md:gap-3 ${cols}`}
+            // 🔥🔥🔥🔥🔥 ここから 🔥🔥🔥🔥🔥
+            className={`sticky top-0 hidden border-b border-line px-4 py-2 text-muted bg-surface2 md:grid md:gap-3 ${cols}`}
           >
             <span>タイトル</span>
             <span>学習分野</span>
