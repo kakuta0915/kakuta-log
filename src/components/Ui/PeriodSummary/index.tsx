@@ -104,8 +104,7 @@ export function PeriodSummary({
           className="fade-in max-h-104 overflow-y-auto rounded-card border border-line bg-surface"
         >
           <li
-            // 🔥🔥🔥🔥🔥 ここから 🔥🔥🔥🔥🔥
-            className={`sticky top-0 hidden border-b border-line px-4 py-2 text-muted bg-surface2 md:grid md:gap-3 ${cols}`}
+            className={`sticky top-0 hidden border-b border-line px-4 py-2 font-bold text-muted bg-surface2 md:grid md:gap-3 ${cols}`}
           >
             <span>タイトル</span>
             <span>学習分野</span>
@@ -118,22 +117,16 @@ export function PeriodSummary({
           {rows.map((r) => (
             <li
               key={r.id}
-              className={`grid gap-x-3 gap-y-1 border-b border-line px-4 py-3 text-sm last:border-b-0 ${cols}`}
+              className={`grid gap-x-3 gap-y-1 border-b border-line px-4 py-2  last:border-b-0 ${cols}`}
             >
-              <span className="truncate font-medium" title={r.title}>
+              <span className="truncate" title={r.title}>
                 {r.title}
               </span>
-              <span className="text-xs text-muted md:text-sm md:text-fg">
-                {r.domain}
-              </span>
-              <span className="text-xs text-muted md:text-sm md:text-fg">
-                {r.category}
-              </span>
-              <span className="font-mono text-xs text-muted md:text-sm md:text-fg">
-                {formatDate(r.date)}
-              </span>
+              <span className="">{r.domain}</span>
+              <span className="text-muted">{r.category}</span>
+              <span className="text-muted">{formatDate(r.date)}</span>
               {kind === "learning" && (
-                <span className="font-mono text-xs md:text-right md:text-sm">
+                <span className="md:text-right">
                   {formatDuration(r.minutes ?? 0)}
                 </span>
               )}
