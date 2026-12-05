@@ -3,10 +3,9 @@ import type { Loaded } from "@/lib/errors";
 import { bucketByPeriod } from "@/lib/aggregate";
 import { lastMonthKeys, monthKey } from "@/lib/date";
 import type { GhDay, BlogArticle, ParentTask, LearnSession } from "@/lib/types";
-import { ErrorMessage, SummaryRow } from "@/components";
-import { PeriodSummary } from "../Ui/PeriodSummary";
+import { ErrorMessage, PeriodSummary, SummaryRow } from "@/components";
 
-// import { GithubActivity } from "@/components/activity/GithubActivity";
+import { GithubActivity } from "@/components/GithubActivity";
 // import { LearningTimeActivity } from "@/components/activity/LearningTimeActivity";
 // import {
 //   MonthlyBreakdown,
