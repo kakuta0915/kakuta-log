@@ -2,8 +2,7 @@
 import { useState } from "react";
 import { githubHeatDays, toWeeks } from "@/lib/aggregate";
 import type { GhCommit, GhDay } from "@/lib/types";
-import { EmptyMessage, ErrorMessage, Hint } from "@/components";
-import { Heatmap } from "./Heatmap";
+import { EmptyMessage, ErrorMessage, Hint, Heatmap } from "@/components";
 
 type Detail =
   | { state: "idle" }
@@ -12,5 +11,5 @@ type Detail =
   | { state: "error"; date: string; message: string };
 
 export function GithubActivity({
-  // ここから
+  // 🔥🔥🔥 ここから 🔥🔥🔥
 )}
