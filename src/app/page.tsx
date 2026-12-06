@@ -35,7 +35,9 @@ export default async function Home() {
       <SectionHeading id="output">アウトプットセクション</SectionHeading>
       <OutputSummary result={outputs} today={today} />
 
+      {/* 🔥🔥 ヒートマップ 🔥🔥 */}
       <SectionHeading id="activity">活動状況セクション</SectionHeading>
+
       <SectionHeading id="tasks">タスクリストセクション</SectionHeading>
       <ErrorMessage>エラーメッセージの表示確認</ErrorMessage>
       <EmptyMessage>データがない場合の表示確認</EmptyMessage>

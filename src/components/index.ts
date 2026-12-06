@@ -2,6 +2,7 @@ export { default as Header } from "./Layouts/Header";
 export { default as Nav } from "./Nav";
 export { OutputSummary, LearningSummary } from "./Sections";
 export { PeriodSummary } from "./Ui/PeriodSummary";
+export { Heatmap } from "./Heatmap";
 
 export {
   PageTitle,
