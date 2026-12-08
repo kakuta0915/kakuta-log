@@ -1,4 +1,3 @@
-import { connection } from "next/server";
 import {
   PageTitle,
   SectionHeading,
@@ -9,12 +8,16 @@ import {
   OutputSummary,
   GithubSection,
 } from "@/components";
-import { loadOutputs, loadLearnSessions, loadTasks } from "@/lib/data";
+import {
+  loadOutputs,
+  loadLearnSessions,
+  loadContributions,
+  loadTasks,
+} from "@/lib/data";
 import { todayJst } from "@/lib/date";
 import { getSessionSafe } from "@/lib/session";
 
 export default async function Home() {
-  await connection();
   const today = todayJst();
   const session = await getSessionSafe();
   const authed = Boolean(session);
@@ -22,9 +25,9 @@ export default async function Home() {
   const [outputs, learn, github, tasks] = await Promise.all([
     loadOutputs(today),
     loadLearnSessions(today),
-    // loadContributions(today),
+    loadContributions(),
     // タスクは認証済みの場合のみ取得・表示する
-    authed ? loadTasks(today) : Promise.resolve(null),
+    authed ? loadTasks() : Promise.resolve(null),
   ]);
   return (
     <>

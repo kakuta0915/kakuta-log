@@ -39,25 +39,25 @@ export function Heatmap({
       <div>
         <div ref={scroller} className="overflow-x-auto pb-2">
           <div className="inline-block min-w-max lg:[--hm:15px]">
-            <div className="mb-1 flex gap-[3px] pl-0 font-mono text-[10px] text-muted">
+            <div className="mb-1 flex gap-0.75 pl-0 font-mono text-[10px] text-muted">
               {weeks.map((_, i) => (
                 <span
                   key={i}
-                  className="w-[var(--hm,11px)] overflow-visible whitespace-nowrap"
+                  className="w-(--hm,11px) overflow-visible whitespace-nowrap"
                 >
                   {monthLabels[i]}
                 </span>
               ))}
             </div>
             <div
-              className="flex gap-[3px]"
+              className="flex gap-0.75"
               role="grid"
               aria-label={
                 variant === "github" ? "GitHub の活動" : "学習時間の記録"
               }
             >
               {weeks.map((week, wi) => (
-                <div key={wi} className="flex flex-col gap-[3px]">
+                <div key={wi} className="flex flex-col gap-0.75">
                   {week.map((d, di) =>
                     d ? (
                       <button
