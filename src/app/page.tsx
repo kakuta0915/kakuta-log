@@ -1,23 +1,27 @@
+import { connection } from "next/server";
 import {
   PageTitle,
   SectionHeading,
   ErrorMessage,
   EmptyMessage,
   Hint,
+  LearningSummary,
+  OutputSummary,
+  GithubSection,
 } from "@/components";
-import { OutputSummary } from "@/components";
-import { loadOutputs, loadTasks } from "@/lib/data";
+import { loadOutputs, loadLearnSessions, loadTasks } from "@/lib/data";
 import { todayJst } from "@/lib/date";
 import { getSessionSafe } from "@/lib/session";
 
 export default async function Home() {
+  await connection();
   const today = todayJst();
   const session = await getSessionSafe();
   const authed = Boolean(session);
 
-  const [outputs, study, github, tasks] = await Promise.all([
+  const [outputs, learn, github, tasks] = await Promise.all([
     loadOutputs(today),
-    // loadStudySessions(today),
+    loadLearnSessions(today),
     // loadContributions(today),
     // タスクは認証済みの場合のみ取得・表示する
     authed ? loadTasks(today) : Promise.resolve(null),
@@ -35,8 +39,15 @@ export default async function Home() {
       <SectionHeading id="output">アウトプットセクション</SectionHeading>
       <OutputSummary result={outputs} today={today} />
 
+      <SectionHeading id="learning-time-heading">直近の学習時間</SectionHeading>
+      <LearningSummary result={learn} today={today} />
+
       {/* 🔥🔥 ヒートマップ 🔥🔥 */}
       <SectionHeading id="activity">活動状況セクション</SectionHeading>
+      <section>
+        <h3>GitHub の活動</h3>
+        <GithubSection result={github} today={today} />
+      </section>
 
       <SectionHeading id="tasks">タスクリストセクション</SectionHeading>
       <ErrorMessage>エラーメッセージの表示確認</ErrorMessage>

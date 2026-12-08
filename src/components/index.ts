@@ -1,8 +1,9 @@
 export { default as Header } from "./Layouts/Header";
 export { default as Nav } from "./Nav";
-export { OutputSummary, LearningSummary } from "./Sections";
+export { OutputSummary, LearningSummary, GithubSection } from "./Sections";
 export { PeriodSummary } from "./Ui/PeriodSummary";
 export { Heatmap } from "./Heatmap";
+export { GithubActivity } from "./GithubActivity";
 
 export {
   PageTitle,

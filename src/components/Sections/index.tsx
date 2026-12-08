@@ -3,9 +3,13 @@ import type { Loaded } from "@/lib/errors";
 import { bucketByPeriod } from "@/lib/aggregate";
 import { lastMonthKeys, monthKey } from "@/lib/date";
 import type { GhDay, BlogArticle, ParentTask, LearnSession } from "@/lib/types";
-import { ErrorMessage, PeriodSummary, SummaryRow } from "@/components";
+import {
+  ErrorMessage,
+  PeriodSummary,
+  SummaryRow,
+  GithubActivity,
+} from "@/components";
 
-import { GithubActivity } from "@/components/GithubActivity";
 // import { LearningTimeActivity } from "@/components/activity/LearningTimeActivity";
 // import {
 //   MonthlyBreakdown,
@@ -37,4 +41,15 @@ export function LearningSummary({
   return (
     <PeriodSummary kind="learning" buckets={bucketByPeriod(rows, today)} />
   );
+}
+
+export function GithubSection({
+  result,
+  today,
+}: {
+  result: Loaded<GhDay[]>;
+  today: string;
+}) {
+  if (!result.ok) return <ErrorMessage>{result.message}</ErrorMessage>;
+  return <GithubActivity days={result.data} today={today} />;
 }
