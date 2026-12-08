@@ -36,8 +36,64 @@ export function Heatmap({
   return (
     <div>
       {/* 🔥🔥🔥🔥🔥 後で実装 🔥🔥🔥🔥🔥 */}
-      <div ref={scroller} className="bg-red-400">
-        ヒートマップコンポ
+      <div>
+        <div ref={scroller} className="overflow-x-auto pb-2">
+          <div className="inline-block min-w-max lg:[--hm:15px]">
+            <div className="mb-1 flex gap-[3px] pl-0 font-mono text-[10px] text-muted">
+              {weeks.map((_, i) => (
+                <span
+                  key={i}
+                  className="w-[var(--hm,11px)] overflow-visible whitespace-nowrap"
+                >
+                  {monthLabels[i]}
+                </span>
+              ))}
+            </div>
+            <div
+              className="flex gap-[3px]"
+              role="grid"
+              aria-label={
+                variant === "github" ? "GitHub の活動" : "学習時間の記録"
+              }
+            >
+              {weeks.map((week, wi) => (
+                <div key={wi} className="flex flex-col gap-[3px]">
+                  {week.map((d, di) =>
+                    d ? (
+                      <button
+                        key={di}
+                        type="button"
+                        onClick={() => onSelect(d.date)}
+                        title={describe(d)}
+                        aria-label={describe(d)}
+                        aria-pressed={selected === d.date}
+                        className={`hm-cell hm-${variant}-${d.level} cursor-pointer transition-transform hover:scale-125 ${
+                          selected === d.date
+                            ? "outline-2 outline-offset-1 outline-fg"
+                            : d.date === today
+                              ? "outline-1 outline-offset-1 outline-accent"
+                              : ""
+                        }`}
+                      />
+                    ) : (
+                      <span key={di} className="hm-cell opacity-0" />
+                    ),
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="mt-2 flex items-center gap-1.5 font-mono text-[10px] text-muted">
+          <span>{LEVEL_LABEL[variant][0]}</span>
+          {[0, 1, 2, 3, 4].map((l) => (
+            <span key={l} className={`hm-cell hm-${variant}-${l}`} />
+          ))}
+          <span>{LEVEL_LABEL[variant][1]}</span>
+          {variant === "learn" && (
+            <span className="ml-3">〜1h / 1〜3h / 3〜5h / 5h〜</span>
+          )}
+        </div>
       </div>
     </div>
   );

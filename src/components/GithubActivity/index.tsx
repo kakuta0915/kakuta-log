@@ -49,8 +49,56 @@ export function GithubActivity({
   }
 
   return (
-
-    // 🔥🔥🔥 ここから 🔥🔥🔥
-  )
+    <div id="github-activity">
+      <p className="mb-3 text-xs text-muted">
+        直近 1 年: <span className="font-mono text-fg">{total}</span>{" "}
+        コントリビューション
+      </p>
+      <Heatmap
+        weeks={weeks}
+        variant="github"
+        selected={selected}
+        today={today}
+        onSelect={select}
+        describe={(d) => `${d.date}: ${d.value}件`}
+      />
+      <div className="mt-4">
+        {detail.state === "idle" && (
+          <Hint>日付をクリックすると、その日の GitHub 活動を表示します。</Hint>
+        )}
+        {detail.state === "loading" && (
+          <Hint>{detail.date} の活動を取得中…</Hint>
+        )}
+        {detail.state === "error" && (
+          <ErrorMessage>{detail.message}</ErrorMessage>
+        )}
+        {detail.state === "ok" &&
+          (detail.items.length === 0 ? (
+            <EmptyMessage>該当する GitHub の活動がありません。</EmptyMessage>
+          ) : (
+            <div className="fade-in">
+              <h3 className="mb-2 text-sm font-bold">
+                {detail.date} のコミット（{detail.items.length}件）
+              </h3>
+              <ul className="rounded-card border border-line bg-surface">
+                {detail.items.map((c) => (
+                  <li
+                    key={c.sha + c.repo}
+                    className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line px-4 py-2.5 text-sm last:border-b-0"
+                  >
+                    <span className="font-mono text-xs text-sky">{c.repo}</span>
+                    <span className="min-w-0 flex-1 truncate" title={c.message}>
+                      {c.message}
+                    </span>
+                    <span className="font-mono text-xs text-muted">
+                      {c.sha}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+      </div>
+    </div>
+  );
 }
-
