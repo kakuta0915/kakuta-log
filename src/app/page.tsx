@@ -7,7 +7,9 @@ import {
   LearningSummary,
   OutputSummary,
   GithubSection,
+  LearnHeatSection,
 } from "@/components";
+
 import {
   loadOutputs,
   loadLearnSessions,
@@ -31,11 +33,6 @@ export default async function Home() {
   ]);
   return (
     <>
-      <h1 className="bg-accent py-5 mb-5">ホーム画面</h1>
-      <div className="bg-amber py-5 mb-5">アウトプットセクション</div>
-      <div className="bg-coral py-5 mb-5">今日のアウトプットセクション</div>
-      <div className="bg-sky py-5 mb-5">活動状況セクション</div>
-      <div className="bg-danger py-5 mb-5">タスクリストセクション</div>
       <PageTitle sub="学習状況やタスクを確認できます">ホーム画面</PageTitle>
 
       {/* 🔥🔥 アウトプット 🔥🔥 */}
@@ -50,6 +47,10 @@ export default async function Home() {
       <section>
         <h3>GitHub の活動</h3>
         <GithubSection result={github} today={today} />
+      </section>
+      <section>
+        <h3>学習時間の記録</h3>
+        <LearnHeatSection result={learn} today={today} />
       </section>
 
       <SectionHeading id="tasks">タスクリストセクション</SectionHeading>

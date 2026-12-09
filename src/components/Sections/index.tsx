@@ -8,9 +8,8 @@ import {
   PeriodSummary,
   SummaryRow,
   GithubActivity,
+  LearningTimeActivity,
 } from "@/components";
-
-// import { LearningTimeActivity } from "@/components/activity/LearningTimeActivity";
 // import {
 //   MonthlyBreakdown,
 //   type MonthlyRecord,
@@ -52,4 +51,15 @@ export function GithubSection({
 }) {
   if (!result.ok) return <ErrorMessage>{result.message}</ErrorMessage>;
   return <GithubActivity days={result.data} today={today} />;
+}
+
+export function LearnHeatSection({
+  result,
+  today,
+}: {
+  result: Loaded<LearnSession[]>;
+  today: string;
+}) {
+  if (!result.ok) return <ErrorMessage>{result.message}</ErrorMessage>;
+  return <LearningTimeActivity sessions={result.data} today={today} />;
 }

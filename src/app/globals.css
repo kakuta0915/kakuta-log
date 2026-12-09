@@ -141,19 +141,19 @@
   }
 
   /* 学習時間ヒートマップのセル色 */
-  .hm-study-0 {
+  .hm-learn-0 {
     background: var(--st-0);
   }
-  .hm-study-1 {
+  .hm-learn-1 {
     background: var(--st-1);
   }
-  .hm-study-2 {
+  .hm-learn-2 {
     background: var(--st-2);
   }
-  .hm-study-3 {
+  .hm-learn-3 {
     background: var(--st-3);
   }
-  .hm-study-4 {
+  .hm-learn-4 {
     background: var(--st-4);
   }
 
