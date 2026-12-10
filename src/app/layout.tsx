@@ -40,7 +40,9 @@ export default async function RootLayout({
           <Suspense fallback={<Header isAuthenticated={false} />}>
             <SessionHeader />
           </Suspense>
-          <main>{children}</main>
+          <main className="mx-auto w-full max-w-300 px-5 md:max-lg:px-8 lg:px-8 pt-8 pb-16">
+            {children}
+          </main>
         </ThemeProvider>
       </body>
     </html>

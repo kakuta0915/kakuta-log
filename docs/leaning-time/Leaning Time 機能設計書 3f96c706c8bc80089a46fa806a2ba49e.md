@@ -1,4 +1,4 @@
-# Leaning Time 機能設計書
+# Learning Time 機能設計書
 
 ## 基本情報
 
@@ -9,7 +9,7 @@
 
 ## UI イメージ
 
-![leaning-time-ui.png](../images//leaning-time-ui.png)
+![learning-time-ui.png](../images//learning-time-ui.png)
 
 ## 機能一覧
 

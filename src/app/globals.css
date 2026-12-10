@@ -45,6 +45,20 @@
   --coral: #b8497a;
   --blue: #3b63c9;
   --red: #c0432f;
+
+  /* GitHub 活動ヒートマップの色（活動量 0〜4） */
+  --gh-0: #e6e9ee;
+  --gh-1: #9be9a8;
+  --gh-2: #40c463;
+  --gh-3: #30a14e;
+  --gh-4: #216e39;
+
+  /* 学習時間ヒートマップの色（活動量 0〜4） */
+  --st-0: #e6e9ee;
+  --st-1: #cfe0fb;
+  --st-2: #8fb4f2;
+  --st-3: #4c7fd9;
+  --st-4: #1f4fb0;
 }
 
 .dark {
@@ -62,6 +76,20 @@
   --coral: #e08fb0;
   --blue: #7aa2f7;
   --red: #e8846f;
+
+  /* GitHub 活動ヒートマップの色（活動量 0〜4） */
+  --gh-0: #262a35;
+  --gh-1: #0e4429;
+  --gh-2: #006d32;
+  --gh-3: #26a641;
+  --gh-4: #39d353;
+
+  /* 学習時間ヒートマップの色（活動量 0〜4） */
+  --st-0: #262a35;
+  --st-1: #1c2b45;
+  --st-2: #2c4d82;
+  --st-3: #3f74c4;
+  --st-4: #7aa2f7;
 }
 
 @layer base {
@@ -80,6 +108,53 @@
     color: var(--text);
     font-family: var(--font-serif);
     font-size: 1rem;
+  }
+
+  /* テキスト選択時の背景色 マウスなどで文字を選択したときに適用 */
+  ::selection {
+    background: color-mix(in srgb, var(--teal) 35%, transparent);
+  }
+
+  /* ヒートマップ共通のセル設定 */
+  .hm-cell {
+    width: var(--hm, 11px);
+    height: var(--hm, 11px);
+    border-radius: 2px;
+    display: block;
+  }
+
+  /* GitHub 活動ヒートマップのセル色 */
+  .hm-github-0 {
+    background: var(--gh-0);
+  }
+  .hm-github-1 {
+    background: var(--gh-1);
+  }
+  .hm-github-2 {
+    background: var(--gh-2);
+  }
+  .hm-github-3 {
+    background: var(--gh-3);
+  }
+  .hm-github-4 {
+    background: var(--gh-4);
+  }
+
+  /* 学習時間ヒートマップのセル色 */
+  .hm-learn-0 {
+    background: var(--st-0);
+  }
+  .hm-learn-1 {
+    background: var(--st-1);
+  }
+  .hm-learn-2 {
+    background: var(--st-2);
+  }
+  .hm-learn-3 {
+    background: var(--st-3);
+  }
+  .hm-learn-4 {
+    background: var(--st-4);
   }
 
   /* Tablet */

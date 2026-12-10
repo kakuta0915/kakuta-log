@@ -1,4 +1,4 @@
-# Leaning Time 画面設計書
+# Learning Time 画面設計書
 
 ## 基本情報
 
@@ -11,7 +11,7 @@
 
 ## UI イメージ
 
-![leaning-time-ui.png](../images/leaning-time-ui.png)
+![learning-time-ui.png](../images/learning-time-ui.png)
 
 ## 画面部品定義
 
