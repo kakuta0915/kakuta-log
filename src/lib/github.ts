@@ -6,6 +6,7 @@ function headers(): HeadersInit {
   const h: Record<string, string> = {
     // 受け取りたいデータの形式を指定
     Accept: "application/vnd.github+json",
+    "Content-Type": "application/json",
     "X-GitHub-Api-Version": "2022-11-28",
   };
 
@@ -14,20 +15,108 @@ function headers(): HeadersInit {
   return h;
 }
 
-// 直近 1 年のコントリビューション（トークン不要の公開 API を利用）
+// 直近 1 年のコントリビューションを GitHub 公式 API から取得
 export async function fetchContributions(): Promise<GhDay[]> {
   const user = process.env.GITHUB_USERNAME!;
-  const res = await fetch(
-    `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(user)}?y=last`,
-    {
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(20_000),
-    },
-  );
+  const token = process.env.GITHUB_TOKEN;
+
+  if (!token) {
+    throw new Error("GITHUB_TOKEN が設定されていません。");
+  }
+
+  const to = new Date();
+  const from = new Date(to);
+  from.setFullYear(from.getFullYear() - 1);
+
+  const query = `
+    query($login: String!, $from: DateTime!, $to: DateTime!) {
+      user(login: $login) {
+        contributionsCollection(from: $from, to: $to) {
+          contributionCalendar {
+            weeks {
+              contributionDays {
+                date
+                contributionCount
+                contributionLevel
+              }
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  const res = await fetch("https://api.github.com/graphql", {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({
+      query,
+      variables: {
+        login: user,
+        from: from.toISOString(),
+        to: to.toISOString(),
+      },
+    }),
+    next: { revalidate: 3600 },
+    signal: AbortSignal.timeout(20_000),
+  });
+
   if (!res.ok) throw new HttpError(res.status);
 
-  const json = (await res.json()) as { contributions: GhDay[] };
-  return json.contributions;
+  const json = (await res.json()) as {
+    data?: {
+      user: {
+        contributionsCollection: {
+          contributionCalendar: {
+            weeks: {
+              contributionDays: {
+                date: string;
+                contributionCount: number;
+                contributionLevel:
+                  | "NONE"
+                  | "FIRST_QUARTILE"
+                  | "SECOND_QUARTILE"
+                  | "THIRD_QUARTILE"
+                  | "FOURTH_QUARTILE";
+              }[];
+            }[];
+          };
+        };
+      } | null;
+    };
+    errors?: { message: string }[];
+  };
+
+  if (json.errors?.length) {
+    throw new Error(
+      `GitHub GraphQL API エラー: ${json.errors.map((e) => e.message).join(", ")}`,
+    );
+  }
+
+  const calendar =
+    json.data?.user?.contributionsCollection.contributionCalendar;
+
+  if (!calendar) {
+    throw new Error(
+      "GitHub のコントリビューション情報を取得できませんでした。",
+    );
+  }
+
+  const levels = {
+    NONE: 0,
+    FIRST_QUARTILE: 1,
+    SECOND_QUARTILE: 2,
+    THIRD_QUARTILE: 3,
+    FOURTH_QUARTILE: 4,
+  } as const;
+
+  return calendar.weeks.flatMap((week) =>
+    week.contributionDays.map((day) => ({
+      date: day.date,
+      count: day.contributionCount,
+      level: levels[day.contributionLevel],
+    })),
+  );
 }
 
 // 指定された日付のコミット情報を取得
