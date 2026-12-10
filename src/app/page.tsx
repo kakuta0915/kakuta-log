@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+
 import {
   PageTitle,
   SectionHeading,
@@ -19,7 +22,18 @@ import {
 import { todayJst } from "@/lib/date";
 import { getSessionSafe } from "@/lib/session";
 
-export default async function Home() {
+export default function Home() {
+  return (
+    // Cache Components が有効な場合、Date.now() や動的なデータ取得を伴う処理を <Suspense> で囲む必要がある
+    <Suspense fallback={<div>読み込み中...</div>}>
+      <HomeContent />
+    </Suspense>
+  );
+}
+
+async function HomeContent() {
+  await connection();
+
   const today = todayJst();
   const session = await getSessionSafe();
   const authed = Boolean(session);
@@ -31,6 +45,7 @@ export default async function Home() {
     // タスクは認証済みの場合のみ取得・表示する
     authed ? loadTasks() : Promise.resolve(null),
   ]);
+
   return (
     <>
       <PageTitle sub="学習状況やタスクを確認できます">ホーム画面</PageTitle>
