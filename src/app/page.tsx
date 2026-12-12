@@ -11,6 +11,7 @@ import {
   OutputSummary,
   GithubSection,
   LearnHeatSection,
+  TaskGanttSection,
 } from "@/components";
 
 import {
@@ -68,10 +69,13 @@ async function HomeContent() {
         <LearnHeatSection result={learn} today={today} />
       </section>
 
-      <SectionHeading id="tasks">タスクリストセクション</SectionHeading>
-      <ErrorMessage>エラーメッセージの表示確認</ErrorMessage>
-      <EmptyMessage>データがない場合の表示確認</EmptyMessage>
-      <Hint>補足情報の表示確認</Hint>
+      {/* 🔥🔥 タスクリスト 🔥🔥 */}
+      {tasks && (
+        <>
+          <SectionHeading id="task-heading">タスク</SectionHeading>
+          <TaskGanttSection result={tasks} today={today} />
+        </>
+      )}
     </>
   );
 }

@@ -1,0 +1,193 @@
+"use client";
+import { daysInclusive, diffDays, type Ymd } from "@/lib/date";
+
+export interface TimelineRow {
+  id: string;
+  label: string;
+  depth: 0 | 1;
+  hasChildren: boolean;
+  isLastChild: boolean;
+  color: string;
+  faded: boolean;
+  start?: Ymd;
+  end?: Ymd;
+}
+export interface TimelineSegment {
+  key: string;
+  label: string;
+  span: number; // 日数（幅の比率）
+}
+
+const ROW_H = "h-10";
+
+// ガントチャート風の描画（棒 = 【開始日〜終了日】、親の下に子をネストしてラインで接続）
+export function Timeline({
+  rows,
+  rangeStart,
+  rangeEnd,
+  segments,
+  dayGrid,
+  today,
+  selectedId,
+  onSelectRow,
+  onSelectSegment,
+  minWidth = 720,
+}: {
+  rows: TimelineRow[];
+  rangeStart: Ymd;
+  rangeEnd: Ymd;
+  segments: TimelineSegment[];
+  dayGrid: boolean;
+  today: Ymd;
+  selectedId: string | null;
+  onSelectRow: (id: string) => void;
+  onSelectSegment?: (key: string) => void;
+  minWidth?: number;
+}) {
+  const total = daysInclusive(rangeStart, rangeEnd);
+  const todayPos =
+    diffDays(today, rangeStart) >= 0 && diffDays(rangeEnd, today) >= 0
+      ? ((diffDays(today, rangeStart) + 0.5) / total) * 100
+      : null;
+
+  const boundaries = segments.slice(0, -1).map((_, i) => {
+    const accumulated = segments
+      .slice(0, i + 1)
+      .reduce((sum, s) => sum + s.span, 0);
+
+    return (accumulated / total) * 100;
+  });
+
+  function bar(r: TimelineRow) {
+    if (!r.start) return null;
+    const end = r.end ?? r.start;
+    if (diffDays(end, rangeStart) < 0 || diffDays(r.start, rangeEnd) > 0)
+      return null;
+    const s = diffDays(r.start, rangeStart) < 0 ? rangeStart : r.start;
+    const e = diffDays(end, rangeEnd) > 0 ? rangeEnd : end;
+    return {
+      left: (diffDays(s, rangeStart) / total) * 100,
+      width: ((diffDays(e, s) + 1) / total) * 100,
+    };
+  }
+
+  const cellBg = dayGrid
+    ? {
+        backgroundImage:
+          "linear-gradient(to right, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px)",
+        backgroundSize: `${100 / total}% 100%`,
+      }
+    : undefined;
+
+  return (
+    <div className="overflow-x-auto rounded-card border border-line bg-surface">
+      <div style={{ minWidth }}>
+        {/* 軸 */}
+        <div className="grid grid-cols-[150px_1fr] border-b border-line bg-surface2 md:grid-cols-[220px_1fr]">
+          <div className="px-3 py-2 text-xs text-muted">タスク名</div>
+          <div className="flex">
+            {segments.map((s) =>
+              onSelectSegment ? (
+                <button
+                  key={s.key}
+                  type="button"
+                  onClick={() => onSelectSegment(s.key)}
+                  style={{ flex: s.span }}
+                  className="border-l border-line py-2 text-center font-mono text-[11px] text-muted transition-colors first:border-l-0 hover:bg-accent/10 hover:text-accent"
+                >
+                  {s.label}
+                </button>
+              ) : (
+                <span
+                  key={s.key}
+                  style={{ flex: s.span }}
+                  className="border-l border-line py-2 text-center font-mono text-[10px] text-muted first:border-l-0"
+                >
+                  {s.label}
+                </span>
+              ),
+            )}
+          </div>
+        </div>
+
+        {rows.map((r) => {
+          const b = bar(r);
+          const selected = selectedId === r.id;
+          return (
+            <div
+              key={r.id}
+              className={`grid grid-cols-[150px_1fr] border-b border-line last:border-b-0 md:grid-cols-[220px_1fr] ${ROW_H} ${selected ? "bg-accent/5" : ""}`}
+            >
+              {/* ラベル + ツリーライン */}
+              <button
+                type="button"
+                onClick={() => onSelectRow(r.id)}
+                title={r.label}
+                className={`relative flex items-center text-left text-sm ${r.faded ? "text-muted" : ""} ${r.depth === 0 ? "pl-7 font-bold" : "pl-9 text-[13px]"}`}
+              >
+                {r.depth === 0 ? (
+                  <>
+                    <span
+                      className="absolute left-2 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full"
+                      style={{
+                        background: r.color,
+                        opacity: r.faded ? 0.4 : 1,
+                      }}
+                    />
+                    {r.hasChildren && (
+                      <span className="absolute bottom-0 left-[13px] top-1/2 w-px bg-line" />
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <span
+                      className="absolute left-[13px] top-0 w-px bg-line"
+                      style={{ height: r.isLastChild ? "50%" : "100%" }}
+                    />
+                    <span className="absolute left-[13px] top-1/2 h-px w-3.5 bg-line" />
+                  </>
+                )}
+                <span className="truncate pr-2">{r.label}</span>
+              </button>
+
+              {/* 棒 */}
+              <div className="relative" style={cellBg}>
+                {!dayGrid &&
+                  boundaries.map((x, i) => (
+                    <span
+                      key={i}
+                      className="absolute inset-y-0 w-px bg-line"
+                      style={{ left: `${x}%` }}
+                    />
+                  ))}
+                {todayPos !== null && (
+                  <span
+                    className="absolute inset-y-0 w-0.5 bg-accent/70"
+                    style={{ left: `${todayPos}%` }}
+                  />
+                )}
+                {b && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectRow(r.id)}
+                    title={`${r.label}${r.start ? `（${r.start}${r.end ? ` 〜 ${r.end}` : ""}）` : ""}`}
+                    className={`absolute rounded-md transition-[filter] hover:brightness-110 ${r.depth === 0 ? "top-2 h-6" : "top-2.5 h-5"} ${
+                      selected ? "outline-2 outline-offset-1 outline-fg" : ""
+                    } ${r.faded ? "border border-dashed" : ""}`}
+                    style={{
+                      left: `${b.left}%`,
+                      width: `max(${b.width}%, 8px)`,
+                      background: r.faded ? "transparent" : r.color,
+                      borderColor: r.color,
+                      opacity: r.depth === 1 && !r.faded ? 0.78 : 1,
+                    }}
+                  />
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

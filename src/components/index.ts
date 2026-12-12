@@ -5,6 +5,7 @@ export {
   LearningSummary,
   GithubSection,
   LearnHeatSection,
+  TaskGanttSection,
 } from "./Sections";
 export { PeriodSummary } from "./Ui/PeriodSummary";
 export { Heatmap } from "./Heatmap";
