@@ -33,16 +33,16 @@ export const NOTION_SCHEMA = {
     priority: "優先度",
     children: "学習子タスク DB",
     category: "カテゴリ DB",
-    period: "実行日・実行期間",
-    completed: "親タスク完了日",
+    period: "予定日・期限",
+    completed: "完了日",
   },
   child: {
     name: "学習子タスク名",
     progress: "進捗",
     parent: "学習親タスク DB",
     category: "カテゴリ DB",
-    period: "実行日・実行期間",
-    completed: "子タスク完了日",
+    period: "予定日・期限",
+    completed: "完了日",
   },
 };
 

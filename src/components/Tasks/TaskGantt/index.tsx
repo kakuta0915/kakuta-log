@@ -29,19 +29,15 @@ export function TaskGantt({
   const { rows, flatById } = useMemo(() => {
     const rows: TimelineRow[] = [];
     const flatById = new Map<string, FlatTask>();
-    // 親・子ともに【進行中】かつ実行期間が設定されたタスクのみ
+    // 親タスクのフィルターとソート
     const ps = parents
-      .filter((p) => p.progress === "進行中" && p.start)
+      .filter((p) => !p.progress.includes("完了") && p.start)
       .sort((a, b) => compareTasks(a, b));
 
     ps.forEach((p, i) => {
+      // 子タスクのフィルターとソート
       const kids = p.children
-        .filter(
-          (c) =>
-            c.progress === "進行中" &&
-            c.start &&
-            overlaps(c, rangeStart, rangeEnd),
-        )
+        .filter((c) => !c.progress.includes("完了") && c.start)
         .sort((a, b) => compareTasks(a, b));
       if (!overlaps(p, rangeStart, rangeEnd) && kids.length === 0) return;
       const color = TASK_COLORS[i % TASK_COLORS.length];

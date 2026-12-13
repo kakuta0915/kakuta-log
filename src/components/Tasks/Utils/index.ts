@@ -29,27 +29,22 @@ export function completedDateOf(t: TaskBase): Ymd | undefined {
   return t.completed ?? deadlineOf(t);
 }
 
-// 進捗 昇順 → 期限（asc: 近い順 / desc: 新しい順）→ 優先度（高い順）
-export function compareTasks(
-  a: TaskBase,
-  b: TaskBase,
-  deadlineOrder: "asc" | "desc" = "asc",
-): number {
-  const pa = PROGRESS_ORDER.indexOf(
-    a.progress as (typeof PROGRESS_ORDER)[number],
-  );
-  const pb = PROGRESS_ORDER.indexOf(
-    b.progress as (typeof PROGRESS_ORDER)[number],
-  );
-  if (pa !== pb) return pa - pb;
-  const da = deadlineOf(a);
-  const db = deadlineOf(b);
+// 優先度（昇順）→ 開始日（古い順）→ タスク名
+export function compareTasks(a: TaskBase, b: TaskBase): number {
+  if (a.priority !== b.priority) {
+    return a.priority - b.priority;
+  }
+
+  const da = a.start;
+  const db = b.start;
+
   if (da !== db) {
     if (!da) return 1;
     if (!db) return -1;
-    return deadlineOrder === "asc" ? (da < db ? -1 : 1) : da < db ? 1 : -1;
+    return da < db ? -1 : 1;
   }
-  return b.priority - a.priority;
+
+  return a.name.localeCompare(b.name, "ja");
 }
 
 export function flattenTasks(parents: ParentTask[]): FlatTask[] {
