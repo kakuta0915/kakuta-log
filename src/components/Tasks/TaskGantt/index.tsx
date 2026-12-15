@@ -7,9 +7,9 @@ import { TaskDetailPanel } from "../TaskDetailPanel";
 import { Timeline, type TimelineRow, type TimelineSegment } from "../Timeline";
 import { compareTasks, overlaps, TASK_COLORS, toFlat } from "../Utils";
 
-type Range = "month" | "3month";
+type Range = "month" | "quarter" | "year";
 
-// 進行中のタスクのガントチャート（親の下に子をネスト。今月 / 3ヶ月 切替）
+// 進行中のタスクのガントチャート（親の下に子をネスト。今月 / 今期 / 年 切替）
 export function TaskGantt({
   parents,
   today,
@@ -20,26 +20,45 @@ export function TaskGantt({
   const [range, setRange] = useState<Range>("month");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const rangeStart = startOfMonth(today);
+  const currentMonth = Number(today.slice(5, 7));
+  const quarterStartMonth = Math.floor((currentMonth - 1) / 3) * 3 + 1;
+  const quarterStart = `${today.slice(0, 4)}-${String(quarterStartMonth).padStart(2, "0")}-01`;
+  const yearStart = `${today.slice(0, 4)}-01-01`;
+
+  const rangeStart =
+    range === "month"
+      ? startOfMonth(today)
+      : range === "quarter"
+        ? quarterStart
+        : yearStart;
+
   const rangeEnd =
     range === "month"
       ? endOfMonth(today)
-      : endOfMonth(addMonthsStart(today, 2));
+      : range === "quarter"
+        ? endOfMonth(addMonthsStart(quarterStart, 2))
+        : `${today.slice(0, 4)}-12-31`;
 
   const { rows, flatById } = useMemo(() => {
     const rows: TimelineRow[] = [];
     const flatById = new Map<string, FlatTask>();
     // 親タスクのフィルターとソート
     const ps = parents
-      .filter((p) => !p.progress.includes("完了") && p.start)
+      .filter(
+        (p) => range !== "month" || (!p.progress.includes("完了") && p.start),
+      )
+      .filter((p) => p.start && overlaps(p, rangeStart, rangeEnd))
       .sort((a, b) => compareTasks(a, b));
 
     ps.forEach((p, i) => {
       // 子タスクのフィルターとソート
       const kids = p.children
-        .filter((c) => !c.progress.includes("完了") && c.start)
+        .filter(
+          (c) => range !== "month" || (!c.progress.includes("完了") && c.start),
+        )
+        .filter((c) => c.start && overlaps(c, rangeStart, rangeEnd))
         .sort((a, b) => compareTasks(a, b));
-      if (!overlaps(p, rangeStart, rangeEnd) && kids.length === 0) return;
+
       const color = TASK_COLORS[i % TASK_COLORS.length];
       rows.push({
         id: p.id,
@@ -69,7 +88,7 @@ export function TaskGantt({
       });
     });
     return { rows, flatById };
-  }, [parents, rangeStart, rangeEnd]);
+  }, [parents, rangeStart, rangeEnd, range]);
 
   const segments: TimelineSegment[] = useMemo(() => {
     if (range === "month") {
@@ -80,15 +99,22 @@ export function TaskGantt({
         span: 1,
       }));
     }
-    return [0, 1, 2].map((i) => {
-      const s = addMonthsStart(today, i);
+
+    const monthCount = range === "quarter" ? 3 : 12;
+    const startMonth = range === "quarter" ? quarterStartMonth : 1;
+
+    return Array.from({ length: monthCount }, (_, i) => {
+      const s = addMonthsStart(
+        `${today.slice(0, 4)}-${String(startMonth).padStart(2, "0")}-01`,
+        i,
+      );
       return {
         key: s,
         label: `${Number(s.slice(5, 7))}月`,
         span: Number(endOfMonth(s).slice(8, 10)),
       };
     });
-  }, [range, rangeEnd, today]);
+  }, [range, rangeEnd, today, quarterStartMonth]);
 
   const selected = selectedId ? flatById.get(selectedId) : undefined;
 
@@ -98,7 +124,8 @@ export function TaskGantt({
         {(
           [
             ["month", "今月"],
-            ["3month", "3ヶ月"],
+            ["quarter", "今期"],
+            ["year", "年"],
           ] as const
         ).map(([k, label]) => (
           <button
@@ -126,7 +153,7 @@ export function TaskGantt({
             today={today}
             selectedId={selectedId}
             onSelectRow={setSelectedId}
-            minWidth={range === "month" ? 760 : 700}
+            minWidth={range === "month" ? 760 : range === "quarter" ? 700 : 900}
           />
           <div className="mt-3">
             {selected ? (
