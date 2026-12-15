@@ -1,4 +1,5 @@
 "use client";
+import { useRef, useState, type PointerEvent } from "react";
 import { daysInclusive, diffDays, type Ymd } from "@/lib/date";
 
 export interface TimelineRow {
@@ -44,6 +45,9 @@ export function Timeline({
   onSelectSegment?: (key: string) => void;
   minWidth?: number;
 }) {
+  const [taskNameWidth, setTaskNameWidth] = useState(220);
+  const contentRef = useRef<HTMLDivElement>(null);
+
   const total = daysInclusive(rangeStart, rangeEnd);
   const todayPos =
     diffDays(today, rangeStart) >= 0 && diffDays(rangeEnd, today) >= 0
@@ -71,6 +75,20 @@ export function Timeline({
     };
   }
 
+  function handleResize(e: PointerEvent<HTMLDivElement>) {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function handleResizeMove(e: PointerEvent<HTMLDivElement>) {
+    if (e.buttons !== 1 || !contentRef.current) return;
+
+    const rect = contentRef.current.getBoundingClientRect();
+    const width = e.clientX - rect.left;
+
+    setTaskNameWidth(Math.min(480, Math.max(120, width)));
+  }
+
   const cellBg = dayGrid
     ? {
         backgroundImage:
@@ -81,10 +99,25 @@ export function Timeline({
 
   return (
     <div className="overflow-x-auto rounded-card border border-line bg-surface">
-      <div style={{ minWidth }}>
+      <div ref={contentRef} style={{ minWidth }}>
         {/* 軸 */}
-        <div className="grid grid-cols-[150px_1fr] border-b border-line bg-surface2 md:grid-cols-[220px_1fr]">
-          <div className="px-3 py-2 text-xs text-muted">タスク名</div>
+        <div
+          className="grid border-b border-line bg-surface2"
+          style={{
+            gridTemplateColumns: `${taskNameWidth}px minmax(0, 1fr)`,
+          }}
+        >
+          <div className="relative px-3 py-2 text-xs text-muted">
+            タスク名
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="タスク名の幅を変更"
+              className="absolute right-0 top-0 z-10 h-full w-2 cursor-col-resize touch-none hover:bg-accent/30"
+              onPointerDown={handleResize}
+              onPointerMove={handleResizeMove}
+            />
+          </div>
           <div className="flex">
             {segments.map((s) =>
               onSelectSegment ? (
@@ -116,7 +149,10 @@ export function Timeline({
           return (
             <div
               key={r.id}
-              className={`grid grid-cols-[150px_1fr] border-b border-line last:border-b-0 md:grid-cols-[220px_1fr] ${ROW_H} ${selected ? "bg-accent/5" : ""}`}
+              className={`grid border-b border-line last:border-b-0 ${ROW_H} ${selected ? "bg-accent/5" : ""}`}
+              style={{
+                gridTemplateColumns: `${taskNameWidth}px minmax(0, 1fr)`,
+              }}
             >
               {/* ラベル + ツリーライン */}
               <button
