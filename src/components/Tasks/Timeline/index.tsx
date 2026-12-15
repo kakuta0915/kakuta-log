@@ -20,6 +20,7 @@ export interface TimelineSegment {
 }
 
 const ROW_H = "h-10";
+const TIMELINE_GUTTER = 18;
 
 // ガントチャート風の描画（棒 = 【開始日〜終了日】、親の下に子をネストしてラインで接続）
 export function Timeline({
@@ -97,9 +98,18 @@ export function Timeline({
       }
     : undefined;
 
+  const rowBackgrounds = rows.map((r, i) => {
+    const parentRow =
+      r.depth === 0
+        ? r
+        : [...rows.slice(0, i)].reverse().find((row) => row.depth === 0);
+
+    return `color-mix(in srgb, ${parentRow?.color ?? r.color} 8%, var(--surface))`;
+  });
+
   return (
     <div className="overflow-x-auto rounded-card border border-line bg-surface">
-      <div ref={contentRef} style={{ minWidth }}>
+      <div ref={contentRef} className="relative" style={{ minWidth }}>
         {/* 軸 */}
         <div
           className="grid border-b border-line bg-surface2"
@@ -107,51 +117,62 @@ export function Timeline({
             gridTemplateColumns: `${taskNameWidth}px minmax(0, 1fr)`,
           }}
         >
-          <div className="relative px-3 py-2 text-xs text-muted">
+          <div className="border-r border-line px-3 py-2 text-xs text-muted">
             タスク名
-            <div
-              role="separator"
-              aria-orientation="vertical"
-              aria-label="タスク名の幅を変更"
-              className="absolute right-0 top-0 z-10 h-full w-2 cursor-col-resize touch-none hover:bg-accent/30"
-              onPointerDown={handleResize}
-              onPointerMove={handleResizeMove}
-            />
           </div>
-          <div className="flex">
-            {segments.map((s) =>
-              onSelectSegment ? (
-                <button
-                  key={s.key}
-                  type="button"
-                  onClick={() => onSelectSegment(s.key)}
-                  style={{ flex: s.span }}
-                  className="border-l border-line py-2 text-center font-mono text-[11px] text-muted transition-colors first:border-l-0 hover:bg-accent/10 hover:text-accent"
-                >
-                  {s.label}
-                </button>
-              ) : (
-                <span
-                  key={s.key}
-                  style={{ flex: s.span }}
-                  className="border-l border-line py-2 text-center font-mono text-[10px] text-muted first:border-l-0"
-                >
-                  {s.label}
-                </span>
-              ),
-            )}
+          <div className="flex min-w-0">
+            <div style={{ width: TIMELINE_GUTTER }} className="shrink-0" />
+            <div className="flex min-w-0 flex-1">
+              {segments.map((s) =>
+                onSelectSegment ? (
+                  <button
+                    key={s.key}
+                    type="button"
+                    onClick={() => onSelectSegment(s.key)}
+                    style={{ flex: s.span }}
+                    className="border-l border-line py-2 text-center font-mono text-[11px] text-muted transition-colors first:border-l-0 hover:bg-accent/10 hover:text-accent"
+                  >
+                    {s.label}
+                  </button>
+                ) : (
+                  <span
+                    key={s.key}
+                    style={{ flex: s.span }}
+                    className="border-l border-line py-2 text-center font-mono text-[10px] text-muted first:border-l-0"
+                  >
+                    {s.label}
+                  </span>
+                ),
+              )}
+            </div>
           </div>
         </div>
 
-        {rows.map((r) => {
+        {rows.map((r, index) => {
           const b = bar(r);
           const selected = selectedId === r.id;
+
+          const nextParentIndex = rows.findIndex(
+            (row, i) => i > index && row.depth === 0,
+          );
+
+          const childRows =
+            r.depth === 0 && r.hasChildren
+              ? rows.slice(
+                  index + 1,
+                  nextParentIndex === -1 ? undefined : nextParentIndex,
+                )
+              : [];
+
           return (
             <div
               key={r.id}
-              className={`grid border-b border-line last:border-b-0 ${ROW_H} ${selected ? "bg-accent/5" : ""}`}
+              className={`grid border-b border-line last:border-b-0 ${ROW_H}`}
               style={{
                 gridTemplateColumns: `${taskNameWidth}px minmax(0, 1fr)`,
+                background: selected
+                  ? "color-mix(in srgb, var(--accent) 5%, var(--surface))"
+                  : rowBackgrounds[index],
               }}
             >
               {/* ラベル + ツリーライン */}
@@ -159,7 +180,7 @@ export function Timeline({
                 type="button"
                 onClick={() => onSelectRow(r.id)}
                 title={r.label}
-                className={`relative flex items-center text-left text-sm ${r.faded ? "text-muted" : ""} ${r.depth === 0 ? "pl-7 font-bold" : "pl-9 text-[13px]"}`}
+                className={`relative flex items-center border-r border-line text-left text-sm ${r.faded ? "text-muted" : ""} ${r.depth === 0 ? "pl-7 font-bold" : "pl-9 text-[13px]"}`}
               >
                 {r.depth === 0 ? (
                   <>
@@ -187,42 +208,95 @@ export function Timeline({
               </button>
 
               {/* 棒 */}
-              <div className="relative" style={cellBg}>
-                {!dayGrid &&
-                  boundaries.map((x, i) => (
+              <div className="relative flex min-w-0">
+                <div className="shrink-0" style={{ width: TIMELINE_GUTTER }} />
+
+                <div className="relative min-w-0 flex-1" style={cellBg}>
+                  {!dayGrid &&
+                    boundaries.map((x, i) => (
+                      <span
+                        key={i}
+                        className="absolute inset-y-0 w-px bg-line"
+                        style={{ left: `${x}%` }}
+                      />
+                    ))}
+
+                  {todayPos !== null && (
                     <span
-                      key={i}
-                      className="absolute inset-y-0 w-px bg-line"
-                      style={{ left: `${x}%` }}
+                      className="absolute inset-y-0 w-0.5 bg-accent/70"
+                      style={{ left: `${todayPos}%` }}
                     />
-                  ))}
-                {todayPos !== null && (
-                  <span
-                    className="absolute inset-y-0 w-0.5 bg-accent/70"
-                    style={{ left: `${todayPos}%` }}
-                  />
-                )}
-                {b && (
-                  <button
-                    type="button"
-                    onClick={() => onSelectRow(r.id)}
-                    title={`${r.label}${r.start ? `（${r.start}${r.end ? ` 〜 ${r.end}` : ""}）` : ""}`}
-                    className={`absolute rounded-md transition-[filter] hover:brightness-110 ${r.depth === 0 ? "top-2 h-6" : "top-2.5 h-5"} ${
-                      selected ? "outline-2 outline-offset-1 outline-fg" : ""
-                    } ${r.faded ? "border border-dashed" : ""}`}
-                    style={{
-                      left: `${b.left}%`,
-                      width: `max(${b.width}%, 8px)`,
-                      background: r.faded ? "transparent" : r.color,
-                      borderColor: r.color,
-                      opacity: r.depth === 1 && !r.faded ? 0.78 : 1,
-                    }}
-                  />
-                )}
+                  )}
+
+                  {/* 親バーから子タスクへつなぐ線 */}
+                  {b && childRows.length > 0 && (
+                    <div
+                      className="pointer-events-none absolute inset-x-0 top-1/2 z-10"
+                      style={{ height: childRows.length * 40 }}
+                    >
+                      <span
+                        className="absolute top-0 w-px"
+                        style={{
+                          left: `calc(${b.left}% - 0.5rem)`,
+                          height: childRows.length * 40,
+                          background: r.color,
+                          opacity: 0.6,
+                        }}
+                      />
+
+                      {childRows.map((child, childIndex) => {
+                        const childBar = bar(child);
+                        if (!childBar) return null;
+
+                        return (
+                          <span
+                            key={child.id}
+                            className="absolute h-px"
+                            style={{
+                              left: `calc(${Math.min(b.left, childBar.left)}% - ${b.left <= childBar.left ? "0.5rem" : "0rem"})`,
+                              width: `calc(${Math.abs(childBar.left - b.left)}% + ${b.left <= childBar.left ? "0.5rem" : "0rem"})`,
+                              top: (childIndex + 1) * 40,
+                              background: r.color,
+                              opacity: 0.6,
+                            }}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {b && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectRow(r.id)}
+                      title={`${r.label}${r.start ? `（${r.start}${r.end ? ` 〜 ${r.end}` : ""}）` : ""}`}
+                      className={`absolute z-20 rounded-md transition-[filter] hover:brightness-110 ${r.depth === 0 ? "top-2 h-6" : "top-2.5 h-5"} ${
+                        selected ? "outline-2 outline-offset-1 outline-fg" : ""
+                      } ${r.faded ? "border border-dashed" : ""}`}
+                      style={{
+                        left: `${b.left}%`,
+                        width: `max(${b.width}%, 8px)`,
+                        background: r.faded ? "transparent" : r.color,
+                        borderColor: r.color,
+                        opacity: r.depth === 1 && !r.faded ? 0.78 : 1,
+                      }}
+                    />
+                  )}
+                </div>
               </div>
             </div>
           );
         })}
+
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="タスク名の幅を変更"
+          className="absolute top-0 z-20 h-full w-2 -translate-x-1/2 cursor-col-resize touch-none border-l border-line hover:border-accent hover:bg-accent/20"
+          style={{ left: taskNameWidth }}
+          onPointerDown={handleResize}
+          onPointerMove={handleResizeMove}
+        />
       </div>
     </div>
   );
