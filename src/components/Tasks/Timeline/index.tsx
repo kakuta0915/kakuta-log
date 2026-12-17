@@ -230,6 +230,42 @@ export function Timeline({
                   )}
 
                   {/* 親バーから子タスクへつなぐ線 */}
+                  {b && childRows.length > 0 && (
+                    <div
+                      className="pointer-events-none absolute inset-x-0 top-1/2 z-10"
+                      style={{ height: childRows.length * 40 }}
+                    >
+                      <span
+                        className="absolute top-0 w-px"
+                        style={{
+                          left: `calc(${b.left}% - 0.5rem)`,
+                          height: childRows.length * 40,
+                          background: r.color,
+                          opacity: 0.3,
+                        }}
+                      />
+
+                      {childRows.map((child, childIndex) => {
+                        const childBar = bar(child);
+                        if (!childBar) return null;
+
+                        return (
+                          <span
+                            key={child.id}
+                            className="absolute h-px"
+                            style={{
+                              left: `calc(${Math.min(b.left, childBar.left)}% - ${b.left <= childBar.left ? "0.5rem" : "0rem"})`,
+                              top: (childIndex + 1) * 40,
+                              width: `calc(${Math.abs(childBar.left - b.left)}% + ${b.left <= childBar.left ? "0.5rem" : "0rem"})`,
+                              background: r.color,
+                              opacity: 0.3,
+                            }}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+
                   {b && (
                     <>
                       <button
@@ -256,24 +292,6 @@ export function Timeline({
                         {r.progress}
                       </span>
                     </>
-                  )}
-
-                  {b && (
-                    <button
-                      type="button"
-                      onClick={() => onSelectRow(r.id)}
-                      title={`${r.label}${r.start ? `（${r.start}${r.end ? ` 〜 ${r.end}` : ""}）` : ""}`}
-                      className={`absolute z-20 rounded-md transition-[filter] hover:brightness-110 ${r.depth === 0 ? "top-2 h-6" : "top-2.5 h-5"} ${
-                        selected ? "outline-2 outline-offset-1 outline-fg" : ""
-                      } ${r.faded ? "border border-dashed" : ""}`}
-                      style={{
-                        left: `${b.left}%`,
-                        width: `max(${b.width}%, 8px)`,
-                        background: r.faded ? "transparent" : r.color,
-                        borderColor: r.color,
-                        opacity: r.depth === 1 && !r.faded ? 0.5 : 1,
-                      }}
-                    />
                   )}
                 </div>
               </div>
