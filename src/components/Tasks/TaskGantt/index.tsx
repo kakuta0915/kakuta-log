@@ -70,6 +70,7 @@ export function TaskGantt({
         faded: false,
         start: p.start,
         end: p.end,
+        progress: p.progress,
       });
       flatById.set(p.id, toFlat(p, "親"));
       kids.forEach((c, k) => {
@@ -83,6 +84,7 @@ export function TaskGantt({
           faded: false,
           start: c.start,
           end: c.end,
+          progress: c.progress,
         });
         flatById.set(c.id, toFlat(c, "子", p.name));
       });

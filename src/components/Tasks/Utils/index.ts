@@ -29,12 +29,8 @@ export function completedDateOf(t: TaskBase): Ymd | undefined {
   return t.completed ?? deadlineOf(t);
 }
 
-// 優先度（昇順）→ 開始日（古い順）→ タスク名
+// 開始日（古い順）→ 優先度（昇順）→ タスク名
 export function compareTasks(a: TaskBase, b: TaskBase): number {
-  if (a.priority !== b.priority) {
-    return a.priority - b.priority;
-  }
-
   const da = a.start;
   const db = b.start;
 
@@ -42,6 +38,10 @@ export function compareTasks(a: TaskBase, b: TaskBase): number {
     if (!da) return 1;
     if (!db) return -1;
     return da < db ? -1 : 1;
+  }
+
+  if (a.priority !== b.priority) {
+    return a.priority - b.priority;
   }
 
   return a.name.localeCompare(b.name, "ja");
