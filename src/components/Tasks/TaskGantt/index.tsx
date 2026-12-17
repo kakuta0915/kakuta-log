@@ -1,0 +1,174 @@
+"use client";
+import { useMemo, useState } from "react";
+import { EmptyMessage, Hint } from "@/components";
+import { addDays, addMonthsStart, endOfMonth, startOfMonth } from "@/lib/date";
+import type { FlatTask, ParentTask } from "@/lib/types";
+import { TaskDetailPanel } from "../TaskDetailPanel";
+import { Timeline, type TimelineRow, type TimelineSegment } from "../Timeline";
+import { compareTasks, overlaps, TASK_COLORS, toFlat } from "../Utils";
+
+type Range = "month" | "quarter" | "year";
+
+// 進行中のタスクのガントチャート（親の下に子をネスト。今月 / 今期 / 年 切替）
+export function TaskGantt({
+  parents,
+  today,
+}: {
+  parents: ParentTask[];
+  today: string;
+}) {
+  const [range, setRange] = useState<Range>("month");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const currentMonth = Number(today.slice(5, 7));
+  const quarterStartMonth = Math.floor((currentMonth - 1) / 3) * 3 + 1;
+  const quarterStart = `${today.slice(0, 4)}-${String(quarterStartMonth).padStart(2, "0")}-01`;
+  const yearStart = `${today.slice(0, 4)}-01-01`;
+
+  const rangeStart =
+    range === "month"
+      ? startOfMonth(today)
+      : range === "quarter"
+        ? quarterStart
+        : yearStart;
+
+  const rangeEnd =
+    range === "month"
+      ? endOfMonth(today)
+      : range === "quarter"
+        ? endOfMonth(addMonthsStart(quarterStart, 2))
+        : `${today.slice(0, 4)}-12-31`;
+
+  const { rows, flatById } = useMemo(() => {
+    const rows: TimelineRow[] = [];
+    const flatById = new Map<string, FlatTask>();
+    // 親タスクのフィルターとソート
+    const ps = parents
+      .filter(
+        (p) => range !== "month" || (!p.progress.includes("完了") && p.start),
+      )
+      .filter((p) => p.start && overlaps(p, rangeStart, rangeEnd))
+      .sort((a, b) => compareTasks(a, b));
+
+    ps.forEach((p, i) => {
+      // 子タスクのフィルターとソート
+      const kids = p.children
+        .filter(
+          (c) => range !== "month" || (!c.progress.includes("完了") && c.start),
+        )
+        .filter((c) => c.start && overlaps(c, rangeStart, rangeEnd))
+        .sort((a, b) => compareTasks(a, b));
+
+      const color = TASK_COLORS[i % TASK_COLORS.length];
+      rows.push({
+        id: p.id,
+        label: p.name,
+        depth: 0,
+        hasChildren: kids.length > 0,
+        isLastChild: false,
+        color,
+        faded: false,
+        start: p.start,
+        end: p.end,
+        progress: p.progress,
+      });
+      flatById.set(p.id, toFlat(p, "親"));
+      kids.forEach((c, k) => {
+        rows.push({
+          id: c.id,
+          label: c.name,
+          depth: 1,
+          hasChildren: false,
+          isLastChild: k === kids.length - 1,
+          color,
+          faded: false,
+          start: c.start,
+          end: c.end,
+          progress: c.progress,
+        });
+        flatById.set(c.id, toFlat(c, "子", p.name));
+      });
+    });
+    return { rows, flatById };
+  }, [parents, rangeStart, rangeEnd, range]);
+
+  const segments: TimelineSegment[] = useMemo(() => {
+    if (range === "month") {
+      const n = Number(rangeEnd.slice(8, 10));
+      return Array.from({ length: n }, (_, i) => ({
+        key: String(i + 1),
+        label: String(i + 1),
+        span: 1,
+      }));
+    }
+
+    const monthCount = range === "quarter" ? 3 : 12;
+    const startMonth = range === "quarter" ? quarterStartMonth : 1;
+
+    return Array.from({ length: monthCount }, (_, i) => {
+      const s = addMonthsStart(
+        `${today.slice(0, 4)}-${String(startMonth).padStart(2, "0")}-01`,
+        i,
+      );
+      return {
+        key: s,
+        label: `${Number(s.slice(5, 7))}月`,
+        span: Number(endOfMonth(s).slice(8, 10)),
+      };
+    });
+  }, [range, rangeEnd, today, quarterStartMonth]);
+
+  const selected = selectedId ? flatById.get(selectedId) : undefined;
+
+  return (
+    <div id="task-list">
+      <div className="mb-3 inline-flex rounded-full border border-line bg-surface2 p-1">
+        {(
+          [
+            ["month", "今月"],
+            ["quarter", "今期"],
+            ["year", "年"],
+          ] as const
+        ).map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={range === k}
+            onClick={() => setRange(k)}
+            className={`rounded-full px-4 py-1.5 text-sm transition-colors ${range === k ? "bg-accent font-bold text-bg" : "text-muted hover:text-fg"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {rows.length === 0 ? (
+        <EmptyMessage>該当するタスクがありません。</EmptyMessage>
+      ) : (
+        <>
+          <Timeline
+            rows={rows}
+            rangeStart={rangeStart}
+            rangeEnd={rangeEnd}
+            segments={segments}
+            dayGrid={range === "month"}
+            today={today}
+            selectedId={selectedId}
+            onSelectRow={setSelectedId}
+            minWidth={range === "month" ? 760 : range === "quarter" ? 700 : 900}
+          />
+          <div className="mt-3">
+            {selected ? (
+              <TaskDetailPanel task={selected} />
+            ) : (
+              <Hint>
+                タスクをクリックすると詳細を表示します。（縦線は今日:{" "}
+                {addDays(today, 0)}）
+              </Hint>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

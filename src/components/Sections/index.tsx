@@ -14,7 +14,7 @@ import {
 //   MonthlyBreakdown,
 //   type MonthlyRecord,
 // } from "@/components/monthly/MonthlyBreakdown";
-// import { TaskGantt } from "@/components/tasks/TaskGantt";
+import { TaskGantt } from "@/components/Tasks/TaskGantt";
 
 export function OutputSummary({
   result,
@@ -62,4 +62,15 @@ export function LearnHeatSection({
 }) {
   if (!result.ok) return <ErrorMessage>{result.message}</ErrorMessage>;
   return <LearningTimeActivity sessions={result.data} today={today} />;
+}
+
+export function TaskGanttSection({
+  result,
+  today,
+}: {
+  result: Loaded<ParentTask[]>;
+  today: string;
+}) {
+  if (!result.ok) return <ErrorMessage>{result.message}</ErrorMessage>;
+  return <TaskGantt parents={result.data} today={today} />;
 }
