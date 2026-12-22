@@ -57,13 +57,11 @@ async function HomeContent() {
       <SectionHeading id="learning-time-heading">直近の学習時間</SectionHeading>
       <LearningSummary result={learn} today={today} />
 
-      {/* 🔥🔥 ヒートマップ 🔥🔥 */}
       <SectionHeading id="activity">活動状況セクション</SectionHeading>
-      <section>
-        <h3>GitHub の活動</h3>
-        <GithubSection result={github} today={today} />
-      </section>
-      <section>
+      <GithubSection result={github} today={today} />
+
+      {/* 🔥 スタイル調整中 */}
+      <section className="p-4 md:max-lg:p-4 lg:p-5 rounded-card border border-line bg-surface mb-10 md:max-lg:mb-15 lg:mb-20">
         <h3>学習時間の記録</h3>
         <LearnHeatSection result={learn} today={today} />
       </section>

@@ -49,7 +49,14 @@ export function GithubActivity({
   }
 
   return (
-    <div id="github-activity">
+    <section
+      id="github-activity"
+      className="p-4 md:max-lg:p-4 lg:p-5 mb-5 rounded-card border border-line bg-surface"
+    >
+      <h3 className="text-base md:max-lg:text-lg lg:text-xl font-bold mb-3 md:max-lg:mb-4 lg:mb-5">
+        GitHub の活動
+      </h3>
+      {/* 🔥 スタイル未調整 */}
       <p className="mb-3 text-xs text-muted">
         直近 1 年: <span className="font-mono text-fg">{total}</span>{" "}
         コントリビューション
@@ -99,6 +106,6 @@ export function GithubActivity({
             </div>
           ))}
       </div>
-    </div>
+    </section>
   );
 }
