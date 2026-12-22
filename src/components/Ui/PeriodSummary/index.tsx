@@ -88,7 +88,10 @@ export function PeriodSummary({
         })}
       </div>
 
-      <h3 id={`${prefix}-list-heading`} className="mt-8 mb-5 font-bold">
+      <h3
+        id={`${prefix}-list-heading`}
+        className="text-lg md:max-lg:text-xl lg:text-2xl font-bold mt-6 md:max-lg:mt-7 lg:mt-8 mb-4 md:max-lg:mb-5 lg:mb-5"
+      >
         {PERIOD_LABEL[period]}の{noun}
       </h3>
 
@@ -101,10 +104,10 @@ export function PeriodSummary({
       ) : (
         <ul
           id={`${prefix}-list`}
-          className="fade-in max-h-104 overflow-y-auto rounded-card border border-line bg-surface"
+          className="fade-in max-h-104 overflow-y-auto rounded-card border border-line bg-surface mb-10 md:max-lg:mb-15 lg:mb-20"
         >
           <li
-            className={`sticky top-0 hidden border-b border-line px-4 py-2 font-bold text-muted bg-surface2 md:grid md:gap-3 ${cols}`}
+            className={`sticky top-0 hidden border-b border-line md:max-lg:px-4 md:max-lg:py-3 lg:px-4 lg:py-3 font-bold text-muted bg-surface2 md:grid md:gap-3 ${cols}`}
           >
             <span>タイトル</span>
             <span>学習分野</span>
@@ -117,7 +120,7 @@ export function PeriodSummary({
           {rows.map((r) => (
             <li
               key={r.id}
-              className={`grid gap-x-3 gap-y-1 border-b border-line px-4 py-2  last:border-b-0 ${cols}`}
+              className={`grid gap-x-3 gap-y-1 border-b border-line md:max-lg:px-4 md:max-lg:py-3 lg:px-4 lg:py-3 last:border-b-0 ${cols}`}
             >
               <span className="truncate" title={r.title}>
                 {r.title}

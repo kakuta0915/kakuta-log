@@ -51,7 +51,6 @@ async function HomeContent() {
     <>
       <PageTitle sub="学習状況やタスクを確認できます">ホーム画面</PageTitle>
 
-      {/* 🔥🔥 アウトプット 🔥🔥 */}
       <SectionHeading id="output">アウトプットセクション</SectionHeading>
       <OutputSummary result={outputs} today={today} />
 
