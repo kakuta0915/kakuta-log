@@ -5,26 +5,71 @@ import type { GhCommit, GhDay } from "@/lib/types";
 import { EmptyMessage, ErrorMessage, Hint, Heatmap } from "@/components";
 
 type Detail =
-  | { state: "idle" } // 待機中
-  | { state: "loading"; date: string } // 読み込み中
-  | { state: "ok"; date: string; items: GhCommit[] } // 取得成功
+  | { state: "idle" }
+  | { state: "loading"; date: string }
+  | { state: "ok"; date: string; items: GhCommit[] }
   | { state: "error"; date: string; message: string };
 
 export function GithubActivity({
-  days,
+  days: initialDays,
+  firstYear,
   today,
+  total: initialTotal,
 }: {
   days: GhDay[];
+  firstYear: number;
   today: string;
+  total: number;
 }) {
+  const currentYear = Number(today.slice(0, 4));
+  const [year, setYear] = useState(currentYear);
+  const [days, setDays] = useState(initialDays);
+  const [total, setTotal] = useState(initialTotal);
+  const [yearLoading, setYearLoading] = useState(false);
+  const [yearError, setYearError] = useState("");
   const [detail, setDetail] = useState<Detail>({ state: "idle" });
+
   const weeks = toWeeks(githubHeatDays(days));
   const selected = detail.state === "idle" ? null : detail.date;
-  // 直近 1 年間のコントリビューション数を合計
-  const total = days.reduce((s, d) => s + d.count, 0);
+
+  const years = Array.from(
+    { length: currentYear - firstYear + 1 },
+    (_, i) => currentYear - i,
+  );
+
+  async function selectYear(nextYear: number) {
+    if (nextYear === year || yearLoading) return;
+
+    setYearLoading(true);
+    setYearError("");
+    setDetail({ state: "idle" });
+
+    try {
+      const res = await fetch(`/api/github/year?year=${nextYear}`);
+      const json = (await res.json()) as {
+        ok: boolean;
+        days?: GhDay[];
+        total?: number;
+        message?: string;
+      };
+
+      if (!json.ok) throw new Error(json.message);
+
+      setDays(json.days ?? []);
+      setTotal(json.total ?? 0);
+      setYear(nextYear);
+    } catch (e) {
+      setYearError(
+        e instanceof Error && e.message ? e.message : "通信に失敗しました。",
+      );
+    } finally {
+      setYearLoading(false);
+    }
+  }
 
   async function select(date: string) {
     setDetail({ state: "loading", date });
+
     try {
       const res = await fetch(`/api/github/day?date=${date}`);
       const json = (await res.json()) as {
@@ -32,7 +77,9 @@ export function GithubActivity({
         items?: GhCommit[];
         message?: string;
       };
+
       if (!json.ok) throw new Error(json.message);
+
       setDetail({
         state: "ok",
         date,
@@ -56,19 +103,45 @@ export function GithubActivity({
       <h3 className="text-base md:max-lg:text-lg lg:text-xl font-bold mb-3 md:max-lg:mb-4 lg:mb-5">
         GitHub の活動
       </h3>
-      {/* 🔥 スタイル未調整 */}
+
+      <div className="mb-3 flex flex-wrap gap-2">
+        {years.map((y) => (
+          // {/* 🔥 スタイル未調整 */}
+          <button
+            key={y}
+            type="button"
+            onClick={() => selectYear(y)}
+            disabled={yearLoading}
+            className={`rounded-md border px-3 py-1.5 text-sm font-mono transition-colors ${
+              year === y
+                ? "border-accent bg-accent text-white"
+                : "border-line bg-surface2 text-muted hover:border-accent hover:text-fg"
+            } disabled:cursor-wait disabled:opacity-50`}
+          >
+            {y}
+          </button>
+        ))}
+      </div>
+
       <p className="mb-3 text-xs text-muted">
-        直近 1 年: <span className="font-mono text-fg">{total}</span>{" "}
-        コントリビューション
+        {year}年: <span className="font-mono text-fg">{total}</span> コミット
       </p>
-      <Heatmap
-        weeks={weeks}
-        variant="github"
-        selected={selected}
-        today={today}
-        onSelect={select}
-        describe={(d) => `${d.date}: ${d.value}件`}
-      />
+
+      {yearError && <ErrorMessage>{yearError}</ErrorMessage>}
+
+      {yearLoading ? (
+        <Hint>{year} 年の活動を取得中…</Hint>
+      ) : (
+        <Heatmap
+          weeks={weeks}
+          variant="github"
+          selected={selected}
+          today={today}
+          onSelect={select}
+          describe={(d) => `${d.date}: ${d.value}件`}
+        />
+      )}
+
       <div className="mt-4">
         {detail.state === "idle" && (
           <Hint>日付をクリックすると、その日の GitHub 活動を表示します。</Hint>

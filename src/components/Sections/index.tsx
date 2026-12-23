@@ -46,11 +46,23 @@ export function GithubSection({
   result,
   today,
 }: {
-  result: Loaded<GhDay[]>;
+  result: Loaded<{
+    days: GhDay[];
+    total: number;
+    firstYear: number;
+  }>;
   today: string;
 }) {
   if (!result.ok) return <ErrorMessage>{result.message}</ErrorMessage>;
-  return <GithubActivity days={result.data} today={today} />;
+
+  return (
+    <GithubActivity
+      days={result.data.days}
+      total={result.data.total}
+      firstYear={result.data.firstYear}
+      today={today}
+    />
+  );
 }
 
 export function LearnHeatSection({

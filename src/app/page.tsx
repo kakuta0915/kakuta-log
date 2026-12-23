@@ -42,7 +42,7 @@ async function HomeContent() {
   const [outputs, learn, github, tasks] = await Promise.all([
     loadOutputs(today),
     loadLearnSessions(today),
-    loadContributions(),
+    loadContributions(Number(today.slice(0, 4))),
     // タスクは認証済みの場合のみ取得・表示する
     authed ? loadTasks() : Promise.resolve(null),
   ]);

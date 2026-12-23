@@ -1,7 +1,7 @@
 import { loadWith, type Loaded } from "./errors";
 import { fetchBlogArticles } from "./microcms";
 import { fetchLearnSessions, fetchTasks } from "./notion";
-import { fetchContributions } from "./github";
+import { fetchContributions, fetchFirstCommitYear } from "./github";
 import type { Ymd } from "./date";
 import type { GhDay, BlogArticle, ParentTask, LearnSession } from "./types";
 
@@ -18,8 +18,20 @@ export function loadLearnSessions(today: Ymd): Promise<Loaded<LearnSession[]>> {
   );
 }
 
-export function loadContributions(): Promise<Loaded<GhDay[]>> {
-  return loadWith("GitHub", () => fetchContributions());
+export function loadContributions(
+  year: number,
+): Promise<Loaded<{ days: GhDay[]; total: number; firstYear: number }>> {
+  return loadWith("GitHub", async () => {
+    const [contribution, firstYear] = await Promise.all([
+      fetchContributions(year),
+      fetchFirstCommitYear(),
+    ]);
+
+    return {
+      ...contribution,
+      firstYear,
+    };
+  });
 }
 
 export function loadTasks(): Promise<Loaded<ParentTask[]>> {
