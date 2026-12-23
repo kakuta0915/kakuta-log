@@ -85,6 +85,31 @@ export function LearnHeatDays(sessions: LearnSession[], today: Ymd): HeatDay[] {
   return days;
 }
 
+// 指定した年の学習記録を日付ごとに集計
+export function LearnHeatDaysByYear(
+  sessions: LearnSession[],
+  year: number,
+): HeatDay[] {
+  const byDate = new Map<Ymd, number>();
+
+  for (const s of sessions) {
+    byDate.set(s.date, (byDate.get(s.date) ?? 0) + s.minutes);
+  }
+
+  const days: HeatDay[] = [];
+
+  for (
+    let date = `${year}-01-01` as Ymd;
+    date <= (`${year}-12-31` as Ymd);
+    date = addDays(date, 1)
+  ) {
+    const value = byDate.get(date) ?? 0;
+    days.push({ date, value, level: LearnLevel(value) });
+  }
+
+  return days;
+}
+
 // GitHub の活動データをヒートマップ用に変換
 export function githubHeatDays(days: GhDay[]): HeatDay[] {
   return days.map((d) => ({ date: d.date, value: d.count, level: d.level }));

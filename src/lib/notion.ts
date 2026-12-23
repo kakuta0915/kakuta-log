@@ -234,19 +234,38 @@ export async function fetchCategories(): Promise<Map<string, CategoryInfo>> {
   return map;
 }
 
-// 学習時間（直近 13 ヶ月分）を取得
-export async function fetchLearnSessions(today: Ymd): Promise<{
+// 学習時間（直近 13 ヶ月分または指定した年）を取得
+export async function fetchLearnSessions(
+  today: Ymd,
+  year?: number,
+): Promise<{
   categories: CategoryInfo[];
   sessions: LearnSession[];
 }> {
   const S = NOTION_SCHEMA.learn;
   const since = addMonthsStart(startOfMonth(today), -12);
+
+  const filter = year
+    ? {
+        and: [
+          {
+            property: S.date,
+            date: { on_or_after: `${year}-01-01` },
+          },
+          {
+            property: S.date,
+            date: { before: `${year + 1}-01-01` },
+          },
+        ],
+      }
+    : {
+        property: S.date,
+        date: { on_or_after: since },
+      };
+
   const [categories, pages] = await Promise.all([
     fetchCategories(),
-    queryAll(process.env.NOTION_LEARN_TIME_DB_ID!, {
-      property: S.date,
-      date: { on_or_after: since },
-    }),
+    queryAll(process.env.NOTION_LEARN_TIME_DB_ID!, filter),
   ]);
 
   const sessions: LearnSession[] = [];
@@ -289,6 +308,23 @@ export async function fetchLearnSessions(today: Ymd): Promise<{
     categories: [...categories.values()],
     sessions,
   };
+}
+
+// 最初に学習記録がある年を取得
+export async function fetchFirstLearnYear(): Promise<number> {
+  const S = NOTION_SCHEMA.learn;
+  const pages = await queryAll(process.env.NOTION_LEARN_TIME_DB_ID!);
+
+  const years = pages.flatMap((p) => {
+    const date = dateRange(p.properties[S.date]).start;
+    return date ? [Number(date.slice(0, 4))] : [];
+  });
+
+  if (years.length === 0) {
+    throw new Error("最初の学習記録を取得できませんでした。");
+  }
+
+  return Math.min(...years);
 }
 
 // 親タスクと子タスクを取得

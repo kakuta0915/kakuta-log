@@ -17,6 +17,7 @@ import {
 import {
   loadOutputs,
   loadLearnSessions,
+  loadLearnSessionsByYear,
   loadContributions,
   loadTasks,
 } from "@/lib/data";
@@ -38,13 +39,14 @@ async function HomeContent() {
   const today = todayJst();
   const session = await getSessionSafe();
   const authed = Boolean(session);
+  const currentYear = Number(today.slice(0, 4));
 
-  const [outputs, learn, github, tasks] = await Promise.all([
+  const [outputs, learn, learnActivity, github, tasks] = await Promise.all([
     loadOutputs(today),
     loadLearnSessions(today),
-    loadContributions(Number(today.slice(0, 4))),
-    // タスクは認証済みの場合のみ取得・表示する
-    authed ? loadTasks() : Promise.resolve(null),
+    loadLearnSessionsByYear(today, currentYear),
+    loadContributions(currentYear),
+    authed ? loadTasks() : Promise.resolve(null), // タスクは認証済みの場合のみ取得・表示する
   ]);
 
   return (
@@ -63,7 +65,7 @@ async function HomeContent() {
       {/* 🔥 スタイル調整中 */}
       <section className="p-4 md:max-lg:p-4 lg:p-5 rounded-card border border-line bg-surface mb-10 md:max-lg:mb-15 lg:mb-20">
         <h3>学習時間の記録</h3>
-        <LearnHeatSection result={learn} today={today} />
+        <LearnHeatSection result={learnActivity} today={today} />
       </section>
 
       {/* 🔥🔥 タスクリスト 🔥🔥 */}

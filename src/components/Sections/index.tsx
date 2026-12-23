@@ -69,11 +69,21 @@ export function LearnHeatSection({
   result,
   today,
 }: {
-  result: Loaded<LearnSession[]>;
+  result: Loaded<{
+    sessions: LearnSession[];
+    firstYear: number;
+  }>;
   today: string;
 }) {
   if (!result.ok) return <ErrorMessage>{result.message}</ErrorMessage>;
-  return <LearningTimeActivity sessions={result.data} today={today} />;
+
+  return (
+    <LearningTimeActivity
+      sessions={result.data.sessions}
+      firstYear={result.data.firstYear}
+      today={today}
+    />
+  );
 }
 
 export function TaskGanttSection({
