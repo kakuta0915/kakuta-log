@@ -9,8 +9,8 @@ export {
 } from "./Sections";
 export { PeriodSummary } from "./Ui/PeriodSummary";
 export { Heatmap } from "./Heatmap";
-export { GithubActivity } from "./GithubActivity";
-export { LearningTimeActivity } from "./LearningTimeActivity";
+export { GithubActivity } from "./Activity/GithubActivity";
+export { LearningTimeActivity } from "./Activity/LearningTimeActivity";
 
 export {
   PageTitle,

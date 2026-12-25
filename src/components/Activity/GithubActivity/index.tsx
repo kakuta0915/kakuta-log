@@ -3,6 +3,8 @@ import { useState } from "react";
 import { githubHeatDays, toWeeks } from "@/lib/aggregate";
 import type { GhCommit, GhDay } from "@/lib/types";
 import { EmptyMessage, ErrorMessage, Hint, Heatmap } from "@/components";
+import { ActivityYearSelector } from "@/components/Activity/ActivityYearSelector";
+import { ActivityLayout } from "../ActivityLayout";
 
 type Detail =
   | { state: "idle" }
@@ -28,10 +30,8 @@ export function GithubActivity({
   const [yearLoading, setYearLoading] = useState(false);
   const [yearError, setYearError] = useState("");
   const [detail, setDetail] = useState<Detail>({ state: "idle" });
-
   const weeks = toWeeks(githubHeatDays(days));
   const selected = detail.state === "idle" ? null : detail.date;
-
   const years = Array.from(
     { length: currentYear - firstYear + 1 },
     (_, i) => currentYear - i,
@@ -96,39 +96,27 @@ export function GithubActivity({
   }
 
   return (
-    <section
+    <ActivityLayout
       id="github-activity"
-      className="p-4 md:max-lg:p-4 lg:p-5 mb-5 rounded-card border border-line bg-surface"
+      title="GitHub の活動"
+      yearSelector={
+        <ActivityYearSelector
+          years={years}
+          selectedYear={year}
+          onChange={selectYear}
+          disabled={yearLoading}
+        />
+      }
+      summary={
+        <p className="mb-4 md:max-lg:mb-5 lg:mb-6 text-base text-muted">
+          {year}年: <span className="font-bold text-base text-fg">{total}</span>{" "}
+          コミット
+        </p>
+      }
     >
-      <h3 className="text-base md:max-lg:text-lg lg:text-xl font-bold mb-3 md:max-lg:mb-4 lg:mb-5">
-        GitHub の活動
-      </h3>
-
-      <div className="mb-3 flex flex-wrap gap-2">
-        {years.map((y) => (
-          <button
-            key={y}
-            type="button"
-            onClick={() => selectYear(y)}
-            disabled={yearLoading}
-            className={`rounded-md border px-3 py-1.5 text-sm md:max-lg:text-base lg:text-base transition-colors ${
-              year === y
-                ? "border-accent bg-accent text-white"
-                : "border-line bg-surface2 text-muted hover:border-accent hover:text-fg"
-            } disabled:cursor-wait disabled:opacity-50`}
-          >
-            {y}
-          </button>
-        ))}
-      </div>
-      <p className="mb-4 md:max-lg:mb-5 lg:mb-6 text-base text-muted">
-        {year}年: <span className="font-bold text-base text-fg">{total}</span>{" "}
-        コミット
-      </p>
-
-      {yearError && <ErrorMessage>{yearError}</ErrorMessage>}
-
-      {yearLoading ? (
+      {yearError ? (
+        <ErrorMessage>{yearError}</ErrorMessage>
+      ) : yearLoading ? (
         <Hint>{year} 年の活動を取得中…</Hint>
       ) : (
         <Heatmap
@@ -181,6 +169,6 @@ export function GithubActivity({
             </div>
           ))}
       </div>
-    </section>
+    </ActivityLayout>
   );
 }
