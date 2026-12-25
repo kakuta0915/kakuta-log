@@ -106,13 +106,12 @@ export function GithubActivity({
 
       <div className="mb-3 flex flex-wrap gap-2">
         {years.map((y) => (
-          // {/* 🔥 スタイル未調整 */}
           <button
             key={y}
             type="button"
             onClick={() => selectYear(y)}
             disabled={yearLoading}
-            className={`rounded-md border px-3 py-1.5 text-sm font-mono transition-colors ${
+            className={`rounded-md border px-3 py-1.5 text-sm md:max-lg:text-base lg:text-base transition-colors ${
               year === y
                 ? "border-accent bg-accent text-white"
                 : "border-line bg-surface2 text-muted hover:border-accent hover:text-fg"
@@ -122,9 +121,10 @@ export function GithubActivity({
           </button>
         ))}
       </div>
-
-      <p className="mb-3 text-xs text-muted">
-        {year}年: <span className="font-mono text-fg">{total}</span> コミット
+      <p className="mb-4 md:max-lg:mb-5 lg:mb-6 text-base text-muted">
+        {/* 🔥 スタイル未調整 */}
+        {year}年: <span className="font-bold text-base text-fg">{total}</span>{" "}
+        コミット
       </p>
 
       {yearError && <ErrorMessage>{yearError}</ErrorMessage>}
@@ -142,7 +142,7 @@ export function GithubActivity({
         />
       )}
 
-      <div className="mt-4">
+      <div className="bg-red-400 mt-4">
         {detail.state === "idle" && (
           <Hint>日付をクリックすると、その日の GitHub 活動を表示します。</Hint>
         )}
@@ -157,22 +157,20 @@ export function GithubActivity({
             <EmptyMessage>該当する GitHub の活動がありません。</EmptyMessage>
           ) : (
             <div className="fade-in">
-              <h3 className="mb-2 text-sm font-bold">
+              <h3 className="mb-2 font-bold">
                 {detail.date} のコミット（{detail.items.length}件）
               </h3>
               <ul className="rounded-card border border-line bg-surface">
                 {detail.items.map((c) => (
                   <li
                     key={c.sha + c.repo}
-                    className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line px-4 py-2.5 text-sm last:border-b-0"
+                    className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line px-4 py-3 last:border-b-0"
                   >
-                    <span className="font-mono text-xs text-sky">{c.repo}</span>
+                    <span className="text-sky">{c.repo}</span>
                     <span className="min-w-0 flex-1 truncate" title={c.message}>
                       {c.message}
                     </span>
-                    <span className="font-mono text-xs text-muted">
-                      {c.sha}
-                    </span>
+                    <span className="text-muted">{c.sha}</span>
                   </li>
                 ))}
               </ul>
