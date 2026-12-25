@@ -122,7 +122,6 @@ export function GithubActivity({
         ))}
       </div>
       <p className="mb-4 md:max-lg:mb-5 lg:mb-6 text-base text-muted">
-        {/* 🔥 スタイル未調整 */}
         {year}年: <span className="font-bold text-base text-fg">{total}</span>{" "}
         コミット
       </p>
@@ -142,7 +141,7 @@ export function GithubActivity({
         />
       )}
 
-      <div className="bg-red-400 mt-4">
+      <div className="mt-4">
         {detail.state === "idle" && (
           <Hint>日付をクリックすると、その日の GitHub 活動を表示します。</Hint>
         )}
@@ -157,23 +156,28 @@ export function GithubActivity({
             <EmptyMessage>該当する GitHub の活動がありません。</EmptyMessage>
           ) : (
             <div className="fade-in">
-              <h3 className="mb-2 font-bold">
+              <h3 className="mb-4 font-bold">
                 {detail.date} のコミット（{detail.items.length}件）
               </h3>
-              <ul className="rounded-card border border-line bg-surface">
-                {detail.items.map((c) => (
-                  <li
-                    key={c.sha + c.repo}
-                    className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line px-4 py-3 last:border-b-0"
-                  >
-                    <span className="text-sky">{c.repo}</span>
-                    <span className="min-w-0 flex-1 truncate" title={c.message}>
-                      {c.message}
-                    </span>
-                    <span className="text-muted">{c.sha}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="overflow-x-auto rounded-card border border-line bg-surface">
+                <ul className="min-w-160">
+                  {detail.items.map((c) => (
+                    <li
+                      key={c.sha + c.repo}
+                      className="flex flex-nowrap items-baseline gap-x-3 border-b border-line px-4 py-3 last:border-b-0"
+                    >
+                      <span className="shrink-0 text-sky">{c.repo}</span>
+                      <span
+                        className="min-w-0 flex-1 truncate"
+                        title={c.message}
+                      >
+                        {c.message}
+                      </span>
+                      <span className="shrink-0 text-muted">{c.sha}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           ))}
       </div>
