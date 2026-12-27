@@ -4,9 +4,6 @@ import { connection } from "next/server";
 import {
   PageTitle,
   SectionHeading,
-  ErrorMessage,
-  EmptyMessage,
-  Hint,
   LearningSummary,
   OutputSummary,
   GithubSection,
@@ -61,9 +58,6 @@ async function HomeContent() {
 
       <SectionHeading id="activity">活動状況セクション</SectionHeading>
       <GithubSection result={github} today={today} />
-
-      {/* 🔥 スタイル調整中 */}
-
       <LearnHeatSection result={learnActivity} today={today} />
 
       {/* 🔥🔥 タスクリスト 🔥🔥 */}
