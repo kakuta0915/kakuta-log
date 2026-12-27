@@ -122,7 +122,7 @@ export function TaskGantt({
 
   return (
     <div id="task-list">
-      <div className="mb-3 inline-flex rounded-full border border-line bg-surface2 p-1">
+      <div className="inline-flex rounded-full border border-line bg-surface2 p-1 mb-3">
         {(
           [
             ["month", "今月"],
@@ -135,7 +135,7 @@ export function TaskGantt({
             type="button"
             aria-pressed={range === k}
             onClick={() => setRange(k)}
-            className={`rounded-full px-4 py-1.5 text-sm transition-colors ${range === k ? "bg-accent font-bold text-bg" : "text-muted hover:text-fg"}`}
+            className={`rounded-full px-4 md:max-lg:px-5 lg:px-6 py-1.5 md:max-lg:py-2 lg:py-2 text-sm md:max-lg:text-sm lg:text-base transition-colors ${range === k ? "bg-accent font-bold text-bg" : "text-muted hover:text-fg"}`}
           >
             {label}
           </button>
