@@ -115,48 +115,6 @@
     background: color-mix(in srgb, var(--teal) 35%, transparent);
   }
 
-  /* ヒートマップ共通のセル設定 */
-  .hm-cell {
-    width: var(--hm, 11px);
-    height: var(--hm, 11px);
-    border-radius: 2px;
-    display: block;
-  }
-
-  /* GitHub 活動ヒートマップのセル色 */
-  .hm-github-0 {
-    background: var(--gh-0);
-  }
-  .hm-github-1 {
-    background: var(--gh-1);
-  }
-  .hm-github-2 {
-    background: var(--gh-2);
-  }
-  .hm-github-3 {
-    background: var(--gh-3);
-  }
-  .hm-github-4 {
-    background: var(--gh-4);
-  }
-
-  /* 学習時間ヒートマップのセル色 */
-  .hm-learn-0 {
-    background: var(--st-0);
-  }
-  .hm-learn-1 {
-    background: var(--st-1);
-  }
-  .hm-learn-2 {
-    background: var(--st-2);
-  }
-  .hm-learn-3 {
-    background: var(--st-3);
-  }
-  .hm-learn-4 {
-    background: var(--st-4);
-  }
-
   /* Tablet */
   @media (min-width: 768px) and (max-width: 1023px) {
     body {
@@ -170,6 +128,65 @@
       font-size: 18px;
     }
   }
+}
+
+/* ヒートマップのサイズ（共通のサイズ設定を管理する親）*/
+.hm-container {
+  --hm: 12px;
+}
+
+@media (min-width: 768px) {
+  .hm-container {
+    --hm: 14px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hm-container {
+    --hm: 16px;
+  }
+}
+
+/* ヒートマップ共通のセル設定（個々のセルにサイズを適用） */
+.hm-cell {
+  width: var(--hm);
+  height: var(--hm);
+  border-radius: 2px;
+  display: block;
+}
+
+/* GitHub 活動ヒートマップのセル色 */
+.hm-github-0 {
+  background: var(--gh-0);
+}
+.hm-github-1 {
+  background: var(--gh-1);
+}
+.hm-github-2 {
+  background: var(--gh-2);
+}
+.hm-github-3 {
+  background: var(--gh-3);
+}
+.hm-github-4 {
+  background: var(--gh-4);
+}
+
+/* 学習時間ヒートマップのセル色 */
+.hm-learn-0 {
+  background: var(--st-0);
+}
+.hm-learn-1 {
+  background: var(--st-1);
+}
+.hm-learn-2 {
+  background: var(--st-2);
+}
+.hm-learn-3 {
+  background: var(--st-3);
+}
+.hm-learn-4 {
+  background: var(--st-4);
 }
 
 @keyframes fade-in {

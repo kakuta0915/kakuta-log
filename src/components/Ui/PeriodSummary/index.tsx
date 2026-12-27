@@ -107,7 +107,7 @@ export function PeriodSummary({
           className="fade-in max-h-104 overflow-y-auto rounded-card border border-line bg-surface mb-10 md:max-lg:mb-15 lg:mb-20"
         >
           <li
-            className={`sticky top-0 hidden border-b border-line md:max-lg:px-4 md:max-lg:py-3 lg:px-4 lg:py-3 font-bold text-muted bg-surface2 md:grid md:gap-3 ${cols}`}
+            className={`sticky top-0 hidden border-b border-line px-4 py-3 font-bold text-muted bg-surface2 md:grid md:gap-3 ${cols}`}
           >
             <span>タイトル</span>
             <span>学習分野</span>
@@ -120,7 +120,7 @@ export function PeriodSummary({
           {rows.map((r) => (
             <li
               key={r.id}
-              className={`grid gap-x-3 gap-y-1 border-b border-line md:max-lg:px-4 md:max-lg:py-3 lg:px-4 lg:py-3 last:border-b-0 ${cols}`}
+              className={`grid gap-x-3 gap-y-1 border-b border-line px-4 py-3 last:border-b-0 ${cols}`}
             >
               <span className="truncate" title={r.title}>
                 {r.title}

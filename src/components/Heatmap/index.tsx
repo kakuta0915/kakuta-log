@@ -35,15 +35,17 @@ export function Heatmap({
 
   return (
     <div>
-      {/* 🔥🔥🔥🔥🔥 後で実装 🔥🔥🔥🔥🔥 */}
       <div>
-        <div ref={scroller} className="overflow-x-auto pb-2">
-          <div className="inline-block min-w-max lg:[--hm:15px]">
-            <div className="mb-1 flex gap-0.75 pl-0 font-mono text-[10px] text-muted">
+        <div
+          ref={scroller}
+          className="w-fit max-w-full overflow-x-auto border border-line bg-surface p-2 md:max-lg:p-3 lg:p-3"
+        >
+          <div className="hm-container inline-block min-w-max">
+            <div className="flex gap-0.75 mb-1 pl-0 text-muted text-xs md:max-lg:text-sm lg:text-base">
               {weeks.map((_, i) => (
                 <span
                   key={i}
-                  className="w-(--hm,11px) overflow-visible whitespace-nowrap"
+                  className="w-(--hm) overflow-visible whitespace-nowrap"
                 >
                   {monthLabels[i]}
                 </span>
@@ -84,7 +86,7 @@ export function Heatmap({
             </div>
           </div>
         </div>
-        <div className="mt-2 flex items-center gap-1.5 font-mono text-[10px] text-muted">
+        <div className="hm-container mt-2 flex items-center gap-1.5 text-xs text-muted">
           <span>{LEVEL_LABEL[variant][0]}</span>
           {[0, 1, 2, 3, 4].map((l) => (
             <span key={l} className={`hm-cell hm-${variant}-${l}`} />

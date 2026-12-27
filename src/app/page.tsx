@@ -4,9 +4,6 @@ import { connection } from "next/server";
 import {
   PageTitle,
   SectionHeading,
-  ErrorMessage,
-  EmptyMessage,
-  Hint,
   LearningSummary,
   OutputSummary,
   GithubSection,
@@ -17,6 +14,7 @@ import {
 import {
   loadOutputs,
   loadLearnSessions,
+  loadLearnSessionsByYear,
   loadContributions,
   loadTasks,
 } from "@/lib/data";
@@ -38,13 +36,14 @@ async function HomeContent() {
   const today = todayJst();
   const session = await getSessionSafe();
   const authed = Boolean(session);
+  const currentYear = Number(today.slice(0, 4));
 
-  const [outputs, learn, github, tasks] = await Promise.all([
+  const [outputs, learn, learnActivity, github, tasks] = await Promise.all([
     loadOutputs(today),
     loadLearnSessions(today),
-    loadContributions(),
-    // タスクは認証済みの場合のみ取得・表示する
-    authed ? loadTasks() : Promise.resolve(null),
+    loadLearnSessionsByYear(today, currentYear),
+    loadContributions(currentYear),
+    authed ? loadTasks() : Promise.resolve(null), // タスクは認証済みの場合のみ取得・表示する
   ]);
 
   return (
@@ -57,16 +56,9 @@ async function HomeContent() {
       <SectionHeading id="learning-time-heading">直近の学習時間</SectionHeading>
       <LearningSummary result={learn} today={today} />
 
-      {/* 🔥🔥 ヒートマップ 🔥🔥 */}
       <SectionHeading id="activity">活動状況セクション</SectionHeading>
-      <section>
-        <h3>GitHub の活動</h3>
-        <GithubSection result={github} today={today} />
-      </section>
-      <section>
-        <h3>学習時間の記録</h3>
-        <LearnHeatSection result={learn} today={today} />
-      </section>
+      <GithubSection result={github} today={today} />
+      <LearnHeatSection result={learnActivity} today={today} />
 
       {/* 🔥🔥 タスクリスト 🔥🔥 */}
       {tasks && (
