@@ -104,7 +104,7 @@ export function PeriodSummary({
       ) : (
         <ul
           id={`${prefix}-list`}
-          className="fade-in max-h-104 overflow-y-auto rounded-card border border-line bg-surface mb-10 md:max-lg:mb-15 lg:mb-20"
+          className="fade-in max-h-104 overflow-y-auto rounded-card border border-line bg-surface"
         >
           <li
             className={`sticky top-0 hidden border-b border-line px-4 py-3 font-bold text-muted bg-surface2 md:grid md:gap-3 ${cols}`}
