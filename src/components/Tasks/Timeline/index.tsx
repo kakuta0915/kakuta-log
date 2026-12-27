@@ -118,7 +118,7 @@ export function Timeline({
             gridTemplateColumns: `${taskNameWidth}px minmax(0, 1fr)`,
           }}
         >
-          <div className="border-r border-line px-3 py-2 text-xs text-muted">
+          <div className="border-r border-line px-1 md:max-lg:px-2 lg:px-2 py-2 text-muted font-bold">
             タスク名
           </div>
           <div className="flex min-w-0">
@@ -131,7 +131,7 @@ export function Timeline({
                     type="button"
                     onClick={() => onSelectSegment(s.key)}
                     style={{ flex: s.span }}
-                    className="border-l border-line py-2 text-center font-mono text-[11px] text-muted transition-colors first:border-l-0 hover:bg-accent/10 hover:text-accent"
+                    className="border-l border-line px-1 md:max-lg:px-2 lg:px-2 py-2 text-center text-muted font-bold transition-colors first:border-l-0 hover:bg-accent/10 hover:text-accent"
                   >
                     {s.label}
                   </button>
@@ -139,7 +139,7 @@ export function Timeline({
                   <span
                     key={s.key}
                     style={{ flex: s.span }}
-                    className="border-l border-line py-2 text-center font-mono text-[10px] text-muted first:border-l-0"
+                    className="border-l border-line px-1 md:max-lg:px-2 lg:px-2 py-2 text-center text-muted font-bold first:border-l-0"
                   >
                     {s.label}
                   </span>
@@ -168,6 +168,7 @@ export function Timeline({
           return (
             <div
               key={r.id}
+              // 💦💦💦💦💦 スタイル未調整
               className={`grid border-b border-line last:border-b-0 ${ROW_H}`}
               style={{
                 gridTemplateColumns: `${taskNameWidth}px minmax(0, 1fr)`,
@@ -181,7 +182,8 @@ export function Timeline({
                 type="button"
                 onClick={() => onSelectRow(r.id)}
                 title={r.label}
-                className={`relative flex items-center border-r border-line text-left text-sm ${r.faded ? "text-muted" : ""} ${r.depth === 0 ? "pl-7 font-bold" : "pl-9 text-[13px]"}`}
+                // 🔥🔥🔥🔥🔥 スタイル調整中
+                className={`relative flex items-center border-r border-line text-left ${r.faded ? "text-muted" : ""} ${r.depth === 0 ? "pl-7 font-bold" : "pl-9 text-[13px]"}`}
               >
                 {r.depth === 0 ? (
                   <>
@@ -193,21 +195,20 @@ export function Timeline({
                       }}
                     />
                     {r.hasChildren && (
-                      <span className="absolute bottom-0 left-[13px] top-1/2 w-px bg-line" />
+                      <span className="absolute bottom-0 left-3.25 top-1/2 w-px bg-line" />
                     )}
                   </>
                 ) : (
                   <>
                     <span
-                      className="absolute left-[13px] top-0 w-px bg-line"
+                      className="absolute left-3.25 top-0 w-px bg-line"
                       style={{ height: r.isLastChild ? "50%" : "100%" }}
                     />
-                    <span className="absolute left-[13px] top-1/2 h-px w-3.5 bg-line" />
+                    <span className="absolute left-3.25 top-1/2 h-px w-3.5 bg-line" />
                   </>
                 )}
                 <span className="truncate pr-2">{r.label}</span>
               </button>
-
               {/* 棒 */}
               <div className="relative flex min-w-0">
                 <div className="shrink-0" style={{ width: TIMELINE_GUTTER }} />

@@ -155,6 +155,7 @@ export function TaskGantt({
             today={today}
             selectedId={selectedId}
             onSelectRow={setSelectedId}
+            onSelectSegment={(key) => key}
             minWidth={range === "month" ? 760 : range === "quarter" ? 700 : 900}
           />
           <div className="mt-3">
