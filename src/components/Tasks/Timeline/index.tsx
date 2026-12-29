@@ -20,7 +20,7 @@ export interface TimelineSegment {
   span: number; // 日数（幅の比率）
 }
 
-const ROW_H = "h-10";
+const ROW_H = "min-h-10";
 const TIMELINE_GUTTER = 18;
 
 // ガントチャート風の描画（棒 = 【開始日〜終了日】、親の下に子をネストしてラインで接続）
@@ -99,8 +99,11 @@ export function Timeline({
       }
     : undefined;
 
+  // 各タスク行の背景色を作成して、rowBackgrounds という配列に格納する処理
+  // r：現在処理しているタスク i：現在のタスクのインデックス（配列の番号）
   const rowBackgrounds = rows.map((r, i) => {
     const parentRow =
+      // 0 は親タスク・1 は子タスク
       r.depth === 0
         ? r
         : [...rows.slice(0, i)].reverse().find((row) => row.depth === 0);
@@ -131,7 +134,7 @@ export function Timeline({
                     type="button"
                     onClick={() => onSelectSegment(s.key)}
                     style={{ flex: s.span }}
-                    className="border-l border-line px-1 md:max-lg:px-2 lg:px-2 py-2 text-center text-muted font-bold transition-colors first:border-l-0 hover:bg-accent/10 hover:text-accent"
+                    className="border-l border-line text-center text-muted font-bold py-2 transition-colors first:border-l-0 hover:bg-accent/10 hover:text-accent"
                   >
                     {s.label}
                   </button>
@@ -139,7 +142,7 @@ export function Timeline({
                   <span
                     key={s.key}
                     style={{ flex: s.span }}
-                    className="border-l border-line px-1 md:max-lg:px-2 lg:px-2 py-2 text-center text-muted font-bold first:border-l-0"
+                    className="bg-accent border-l border-line text-center text-muted font-bold first:border-l-0"
                   >
                     {s.label}
                   </span>
@@ -168,12 +171,11 @@ export function Timeline({
           return (
             <div
               key={r.id}
-              // 💦💦💦💦💦 スタイル未調整
               className={`grid border-b border-line last:border-b-0 ${ROW_H}`}
               style={{
                 gridTemplateColumns: `${taskNameWidth}px minmax(0, 1fr)`,
                 background: selected
-                  ? "color-mix(in srgb, var(--accent) 5%, var(--surface))"
+                  ? `color-mix(in srgb, ${rows[index].depth === 0 ? rows[index].color : ([...rows.slice(0, index)].reverse().find((row) => row.depth === 0)?.color ?? rows[index].color)} 20%, var(--surface))`
                   : rowBackgrounds[index],
               }}
             >
@@ -182,13 +184,12 @@ export function Timeline({
                 type="button"
                 onClick={() => onSelectRow(r.id)}
                 title={r.label}
-                // 🔥🔥🔥🔥🔥 スタイル調整中
-                className={`relative flex items-center border-r border-line text-left ${r.faded ? "text-muted" : ""} ${r.depth === 0 ? "pl-7 font-bold" : "pl-9 text-[13px]"}`}
+                className={`relative flex h-full items-center border-r border-line py-2 text-left ${r.faded ? "text-muted" : ""} ${r.depth === 0 ? "pl-7 font-bold" : "pl-9"}`}
               >
                 {r.depth === 0 ? (
                   <>
                     <span
-                      className="absolute left-2 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full"
+                      className="z-10 absolute left-2 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full"
                       style={{
                         background: r.color,
                         opacity: r.faded ? 0.4 : 1,
@@ -209,10 +210,10 @@ export function Timeline({
                 )}
                 <span className="truncate pr-2">{r.label}</span>
               </button>
-              {/* 棒 */}
+
+              {/* バーを表示するグラフ */}
               <div className="relative flex min-w-0">
                 <div className="shrink-0" style={{ width: TIMELINE_GUTTER }} />
-
                 <div className="relative min-w-0 flex-1" style={cellBg}>
                   {!dayGrid &&
                     boundaries.map((x, i) => (
@@ -287,7 +288,7 @@ export function Timeline({
                         }}
                       />
                       <span
-                        className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap pl-2 text-xs text-muted"
+                        className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap pl-2 text-xs md:max-lg:text-sm lg:text-base text-muted"
                         style={{ left: `calc(${b.left + b.width}% + 0px)` }}
                       >
                         {r.progress}
