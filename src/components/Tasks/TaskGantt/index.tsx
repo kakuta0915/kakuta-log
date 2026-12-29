@@ -158,6 +158,7 @@ export function TaskGantt({
             onSelectSegment={(key) => key}
             minWidth={range === "month" ? 760 : range === "quarter" ? 700 : 900}
           />
+          {/* 💦💦💦 レイアウト未調整 */}
           <div className="mt-3">
             {selected ? (
               <TaskDetailPanel task={selected} />
