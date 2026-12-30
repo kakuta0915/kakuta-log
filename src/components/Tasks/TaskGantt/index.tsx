@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { EmptyMessage, Hint } from "@/components";
-import { addDays, addMonthsStart, endOfMonth, startOfMonth } from "@/lib/date";
+import { addMonthsStart, endOfMonth, startOfMonth } from "@/lib/date";
 import type { FlatTask, ParentTask } from "@/lib/types";
 import { TaskDetailPanel } from "../TaskDetailPanel";
 import { Timeline, type TimelineRow, type TimelineSegment } from "../Timeline";
@@ -145,31 +145,33 @@ export function TaskGantt({
       {rows.length === 0 ? (
         <EmptyMessage>該当するタスクがありません。</EmptyMessage>
       ) : (
-        <>
-          <Timeline
-            rows={rows}
-            rangeStart={rangeStart}
-            rangeEnd={rangeEnd}
-            segments={segments}
-            dayGrid={range === "month"}
-            today={today}
-            selectedId={selectedId}
-            onSelectRow={setSelectedId}
-            onSelectSegment={(key) => key}
-            minWidth={range === "month" ? 760 : range === "quarter" ? 700 : 900}
-          />
-          {/* 💦💦💦 レイアウト未調整 */}
-          <div className="mt-3">
+        //  {/* 💦💦💦 レイアウト未調整 */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0">
+            <Timeline
+              rows={rows}
+              rangeStart={rangeStart}
+              rangeEnd={rangeEnd}
+              segments={segments}
+              dayGrid={range === "month"}
+              today={today}
+              selectedId={selectedId}
+              onSelectRow={setSelectedId}
+              onSelectSegment={(key) => key}
+              minWidth={
+                range === "month" ? 1100 : range === "quarter" ? 700 : 900
+              }
+            />
+          </div>
+
+          <aside className="min-w-0 lg:sticky lg:top-20 lg:self-start">
             {selected ? (
               <TaskDetailPanel task={selected} />
             ) : (
-              <Hint>
-                タスクをクリックすると詳細を表示します。（縦線は今日:{" "}
-                {addDays(today, 0)}）
-              </Hint>
+              <Hint>タスクをクリックすると詳細を表示します。</Hint>
             )}
-          </div>
-        </>
+          </aside>
+        </div>
       )}
     </div>
   );

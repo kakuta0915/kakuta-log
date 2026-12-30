@@ -112,11 +112,11 @@ export function Timeline({
   });
 
   return (
-    <div className="overflow-x-auto rounded-card border border-line bg-surface">
+    <div className="overflow-x-auto overflow-y-clip rounded-card border border-line bg-surface">
       <div ref={contentRef} className="relative" style={{ minWidth }}>
         {/* 軸 */}
         <div
-          className="grid border-b border-line bg-surface2"
+          className="sticky top-18 z-30 grid border-b border-line bg-surface2"
           style={{
             gridTemplateColumns: `${taskNameWidth}px minmax(0, 1fr)`,
           }}
@@ -127,31 +127,34 @@ export function Timeline({
           <div className="flex min-w-0">
             <div style={{ width: TIMELINE_GUTTER }} className="shrink-0" />
             <div className="flex min-w-0 flex-1">
-              {segments.map((s) =>
-                onSelectSegment ? (
+              {segments.map((s, i) => {
+                const left = i === 0 ? 0 : boundaries[i - 1];
+                const right = i === segments.length - 1 ? 100 : boundaries[i];
+                const width = right - left;
+
+                return onSelectSegment ? (
                   <button
                     key={s.key}
                     type="button"
                     onClick={() => onSelectSegment(s.key)}
-                    style={{ flex: s.span }}
-                    className="border-l border-line text-center text-muted font-bold py-2 transition-colors first:border-l-0 hover:bg-accent/10 hover:text-accent"
+                    style={{ width: `${width}%` }}
+                    className="box-border min-w-0 shrink-0 border-l border-line text-center text-muted font-bold py-2 transition-colors first:border-l-0 hover:bg-accent/10 hover:text-accent"
                   >
                     {s.label}
                   </button>
                 ) : (
                   <span
                     key={s.key}
-                    style={{ flex: s.span }}
-                    className="bg-accent border-l border-line text-center text-muted font-bold first:border-l-0"
+                    style={{ width: `${width}%` }}
+                    className="box-border min-w-0 shrink-0 border-l border-line bg-accent text-center text-muted font-bold"
                   >
                     {s.label}
                   </span>
-                ),
-              )}
+                );
+              })}
             </div>
           </div>
         </div>
-
         {rows.map((r, index) => {
           const b = bar(r);
           const selected = selectedId === r.id;
@@ -300,7 +303,6 @@ export function Timeline({
             </div>
           );
         })}
-
         <div
           role="separator"
           aria-orientation="vertical"
