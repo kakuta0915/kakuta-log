@@ -121,7 +121,7 @@ export function TaskGantt({
   const selected = selectedId ? flatById.get(selectedId) : undefined;
 
   return (
-    <div id="task-list">
+    <div id="task-list" className={selectedId ? "pb-[85dvh] lg:pb-0" : ""}>
       <div className="inline-flex rounded-full border border-line bg-surface2 p-1 mb-3">
         {(
           [
@@ -146,6 +146,30 @@ export function TaskGantt({
         <EmptyMessage>該当するタスクがありません。</EmptyMessage>
       ) : (
         //  {/* 💦💦💦 レイアウト未調整 */}
+        // <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        //   <div className="min-w-0">
+        //     <Timeline
+        //       rows={rows}
+        //       rangeStart={rangeStart}
+        //       rangeEnd={rangeEnd}
+        //       segments={segments}
+        //       dayGrid={range === "month"}
+        //       today={today}
+        //       selectedId={selectedId}
+        //       onSelectRow={setSelectedId}
+        //       onSelectSegment={(key) => key}
+        //       minWidth={
+        //         range === "month" ? 1100 : range === "quarter" ? 1100 : 1500
+        //       }
+        //     />
+        //   </div>
+
+        //   {selected && (
+        //     <aside className="fixed inset-x-0 top-18 z-40 max-h-[calc(100dvh-72px)] overflow-y-auto border-b border-line bg-surface p-4 shadow-lg lg:static lg:max-h-none lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:top-18 lg:self-start">
+        //       <TaskDetailPanel task={selected} />
+        //     </aside>
+        //   )}
+        // </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">
             <Timeline
@@ -159,18 +183,38 @@ export function TaskGantt({
               onSelectRow={setSelectedId}
               onSelectSegment={(key) => key}
               minWidth={
-                range === "month" ? 1100 : range === "quarter" ? 700 : 900
+                range === "month" ? 1100 : range === "quarter" ? 1100 : 1500
               }
             />
           </div>
 
-          <aside className="min-w-0 lg:sticky lg:top-20 lg:self-start">
-            {selected ? (
-              <TaskDetailPanel task={selected} />
-            ) : (
-              <Hint>タスクをクリックすると詳細を表示します。</Hint>
-            )}
-          </aside>
+          {selected && (
+            <>
+              {/* モバイル・タブレット用 */}
+              <div
+                className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+                onClick={() => setSelectedId(null)}
+              />
+
+              <aside className="task-detail-mobile fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-2xl border border-line bg-surface p-4 shadow-xl lg:hidden">
+                <div className="mb-3 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(null)}
+                    className="bg-red-200 rounded-full px-3 py-1 text-sm text-muted hover:bg-surface2"
+                  >
+                    閉じる ✕
+                  </button>
+                </div>
+                <TaskDetailPanel task={selected} />
+              </aside>
+
+              {/* デスクトップ用 */}
+              <aside className="task-detail-mobile fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-2xl border border-line bg-surface p-4 shadow-xl lg:hidden">
+                <TaskDetailPanel task={selected} />
+              </aside>
+            </>
+          )}
         </div>
       )}
     </div>

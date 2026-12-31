@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { daysInclusive, diffDays, type Ymd } from "@/lib/date";
 
 export interface TimelineRow {
@@ -14,6 +14,7 @@ export interface TimelineRow {
   end?: Ymd;
   progress: string;
 }
+
 export interface TimelineSegment {
   key: string;
   label: string;
@@ -23,7 +24,7 @@ export interface TimelineSegment {
 const ROW_H = "min-h-10";
 const TIMELINE_GUTTER = 18;
 
-// ガントチャート風の描画（棒 = 【開始日〜終了日】、親の下に子をネストしてラインで接続）
+// ガントチャート風の描画（開始日〜終了日、親の下に子をネストしてラインで接続）
 export function Timeline({
   rows,
   rangeStart,
@@ -49,6 +50,55 @@ export function Timeline({
 }) {
   const [taskNameWidth, setTaskNameWidth] = useState(220);
   const contentRef = useRef<HTMLDivElement>(null);
+  const rowRefs = useRef(new Map<string, HTMLDivElement>());
+
+  // useEffect(() => {
+  //   if (!selectedId || window.matchMedia("(min-width: 1024px)").matches) {
+  //     return;
+  //   }
+
+  //   const frame = window.requestAnimationFrame(() => {
+  //     const row = rowRefs.current.get(selectedId);
+  //     if (!row) return;
+
+  //     const top = row.getBoundingClientRect().top + window.scrollY - 110;
+
+  //     window.scrollTo({
+  //       top: Math.max(0, top),
+  //       behavior: "smooth",
+  //     });
+  //   });
+
+  //   return () => window.cancelAnimationFrame(frame);
+  // }, [selectedId]);
+
+  useEffect(() => {
+    if (!selectedId || window.matchMedia("(min-width: 1024px)").matches) {
+      return;
+    }
+
+    const frame = window.requestAnimationFrame(() => {
+      const row = rowRefs.current.get(selectedId);
+      const panel = document.querySelector<HTMLElement>(".task-detail-mobile");
+
+      if (!row || !panel) return;
+
+      const rowRect = row.getBoundingClientRect();
+      const panelTop = panel.getBoundingClientRect().top;
+      const margin = 16;
+
+      const targetTop = window.scrollY + rowRect.bottom - panelTop + margin;
+
+      if (rowRect.bottom > panelTop - margin) {
+        window.scrollTo({
+          top: targetTop,
+          behavior: "smooth",
+        });
+      }
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [selectedId]);
 
   const total = daysInclusive(rangeStart, rangeEnd);
   const todayPos =
@@ -174,6 +224,13 @@ export function Timeline({
           return (
             <div
               key={r.id}
+              ref={(el) => {
+                if (el) {
+                  rowRefs.current.set(r.id, el);
+                } else {
+                  rowRefs.current.delete(r.id);
+                }
+              }}
               className={`grid border-b border-line last:border-b-0 ${ROW_H}`}
               style={{
                 gridTemplateColumns: `${taskNameWidth}px minmax(0, 1fr)`,
@@ -214,7 +271,7 @@ export function Timeline({
                 <span className="truncate pr-2">{r.label}</span>
               </button>
 
-              {/* バーを表示するグラフ */}
+              {/* グラフを表示 */}
               <div className="relative flex min-w-0">
                 <div className="shrink-0" style={{ width: TIMELINE_GUTTER }} />
                 <div className="relative min-w-0 flex-1" style={cellBg}>
@@ -234,7 +291,7 @@ export function Timeline({
                     />
                   )}
 
-                  {/* 親バーから子タスクへつなぐ線 */}
+                  {/* 親タスクから子タスクへつなぐ線 */}
                   {b && childRows.length > 0 && (
                     <div
                       className="pointer-events-none absolute inset-x-0 top-1/2 z-10"
