@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { daysInclusive, diffDays, type Ymd } from "@/lib/date";
 
 export interface TimelineRow {
@@ -14,16 +14,17 @@ export interface TimelineRow {
   end?: Ymd;
   progress: string;
 }
+
 export interface TimelineSegment {
   key: string;
   label: string;
   span: number; // 日数（幅の比率）
 }
 
-const ROW_H = "h-10";
+const ROW_H = "min-h-10";
 const TIMELINE_GUTTER = 18;
 
-// ガントチャート風の描画（棒 = 【開始日〜終了日】、親の下に子をネストしてラインで接続）
+// ガントチャート風の描画（開始日〜終了日、親の下に子をネストしてラインで接続）
 export function Timeline({
   rows,
   rangeStart,
@@ -49,6 +50,55 @@ export function Timeline({
 }) {
   const [taskNameWidth, setTaskNameWidth] = useState(220);
   const contentRef = useRef<HTMLDivElement>(null);
+  const rowRefs = useRef(new Map<string, HTMLDivElement>());
+
+  // useEffect(() => {
+  //   if (!selectedId || window.matchMedia("(min-width: 1024px)").matches) {
+  //     return;
+  //   }
+
+  //   const frame = window.requestAnimationFrame(() => {
+  //     const row = rowRefs.current.get(selectedId);
+  //     if (!row) return;
+
+  //     const top = row.getBoundingClientRect().top + window.scrollY - 110;
+
+  //     window.scrollTo({
+  //       top: Math.max(0, top),
+  //       behavior: "smooth",
+  //     });
+  //   });
+
+  //   return () => window.cancelAnimationFrame(frame);
+  // }, [selectedId]);
+
+  useEffect(() => {
+    if (!selectedId || window.matchMedia("(min-width: 1024px)").matches) {
+      return;
+    }
+
+    const frame = window.requestAnimationFrame(() => {
+      const row = rowRefs.current.get(selectedId);
+      const panel = document.querySelector<HTMLElement>(".task-detail-mobile");
+
+      if (!row || !panel) return;
+
+      const rowRect = row.getBoundingClientRect();
+      const panelTop = panel.getBoundingClientRect().top;
+      const margin = 16;
+
+      const targetTop = window.scrollY + rowRect.bottom - panelTop + margin;
+
+      if (rowRect.bottom > panelTop - margin) {
+        window.scrollTo({
+          top: targetTop,
+          behavior: "smooth",
+        });
+      }
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [selectedId]);
 
   const total = daysInclusive(rangeStart, rangeEnd);
   const todayPos =
@@ -99,8 +149,11 @@ export function Timeline({
       }
     : undefined;
 
+  // 各タスク行の背景色を作成して、rowBackgrounds という配列に格納する処理
+  // r：現在処理しているタスク i：現在のタスクのインデックス（配列の番号）
   const rowBackgrounds = rows.map((r, i) => {
     const parentRow =
+      // 0 は親タスク・1 は子タスク
       r.depth === 0
         ? r
         : [...rows.slice(0, i)].reverse().find((row) => row.depth === 0);
@@ -109,46 +162,49 @@ export function Timeline({
   });
 
   return (
-    <div className="overflow-x-auto rounded-card border border-line bg-surface">
+    <div className="overflow-x-auto overflow-y-clip rounded-card border border-line bg-surface">
       <div ref={contentRef} className="relative" style={{ minWidth }}>
         {/* 軸 */}
         <div
-          className="grid border-b border-line bg-surface2"
+          className="sticky top-18 z-30 grid border-b border-line bg-surface2"
           style={{
             gridTemplateColumns: `${taskNameWidth}px minmax(0, 1fr)`,
           }}
         >
-          <div className="border-r border-line px-3 py-2 text-xs text-muted">
+          <div className="border-r border-line px-1 md:max-lg:px-2 lg:px-2 py-2 text-muted font-bold">
             タスク名
           </div>
           <div className="flex min-w-0">
             <div style={{ width: TIMELINE_GUTTER }} className="shrink-0" />
             <div className="flex min-w-0 flex-1">
-              {segments.map((s) =>
-                onSelectSegment ? (
+              {segments.map((s, i) => {
+                const left = i === 0 ? 0 : boundaries[i - 1];
+                const right = i === segments.length - 1 ? 100 : boundaries[i];
+                const width = right - left;
+
+                return onSelectSegment ? (
                   <button
                     key={s.key}
                     type="button"
                     onClick={() => onSelectSegment(s.key)}
-                    style={{ flex: s.span }}
-                    className="border-l border-line py-2 text-center font-mono text-[11px] text-muted transition-colors first:border-l-0 hover:bg-accent/10 hover:text-accent"
+                    style={{ width: `${width}%` }}
+                    className="box-border min-w-0 shrink-0 border-l border-line text-center text-muted font-bold py-2 transition-colors first:border-l-0 hover:bg-accent/10 hover:text-accent"
                   >
                     {s.label}
                   </button>
                 ) : (
                   <span
                     key={s.key}
-                    style={{ flex: s.span }}
-                    className="border-l border-line py-2 text-center font-mono text-[10px] text-muted first:border-l-0"
+                    style={{ width: `${width}%` }}
+                    className="box-border min-w-0 shrink-0 border-l border-line bg-accent text-center text-muted font-bold"
                   >
                     {s.label}
                   </span>
-                ),
-              )}
+                );
+              })}
             </div>
           </div>
         </div>
-
         {rows.map((r, index) => {
           const b = bar(r);
           const selected = selectedId === r.id;
@@ -168,11 +224,18 @@ export function Timeline({
           return (
             <div
               key={r.id}
+              ref={(el) => {
+                if (el) {
+                  rowRefs.current.set(r.id, el);
+                } else {
+                  rowRefs.current.delete(r.id);
+                }
+              }}
               className={`grid border-b border-line last:border-b-0 ${ROW_H}`}
               style={{
                 gridTemplateColumns: `${taskNameWidth}px minmax(0, 1fr)`,
                 background: selected
-                  ? "color-mix(in srgb, var(--accent) 5%, var(--surface))"
+                  ? `color-mix(in srgb, ${rows[index].depth === 0 ? rows[index].color : ([...rows.slice(0, index)].reverse().find((row) => row.depth === 0)?.color ?? rows[index].color)} 20%, var(--surface))`
                   : rowBackgrounds[index],
               }}
             >
@@ -181,37 +244,36 @@ export function Timeline({
                 type="button"
                 onClick={() => onSelectRow(r.id)}
                 title={r.label}
-                className={`relative flex items-center border-r border-line text-left text-sm ${r.faded ? "text-muted" : ""} ${r.depth === 0 ? "pl-7 font-bold" : "pl-9 text-[13px]"}`}
+                className={`relative flex h-full items-center border-r border-line py-2 text-left ${r.faded ? "text-muted" : ""} ${r.depth === 0 ? "pl-7 font-bold" : "pl-9"}`}
               >
                 {r.depth === 0 ? (
                   <>
                     <span
-                      className="absolute left-2 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full"
+                      className="z-10 absolute left-2 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full"
                       style={{
                         background: r.color,
                         opacity: r.faded ? 0.4 : 1,
                       }}
                     />
                     {r.hasChildren && (
-                      <span className="absolute bottom-0 left-[13px] top-1/2 w-px bg-line" />
+                      <span className="absolute bottom-0 left-3.25 top-1/2 w-px bg-line" />
                     )}
                   </>
                 ) : (
                   <>
                     <span
-                      className="absolute left-[13px] top-0 w-px bg-line"
+                      className="absolute left-3.25 top-0 w-px bg-line"
                       style={{ height: r.isLastChild ? "50%" : "100%" }}
                     />
-                    <span className="absolute left-[13px] top-1/2 h-px w-3.5 bg-line" />
+                    <span className="absolute left-3.25 top-1/2 h-px w-3.5 bg-line" />
                   </>
                 )}
                 <span className="truncate pr-2">{r.label}</span>
               </button>
 
-              {/* 棒 */}
+              {/* グラフを表示 */}
               <div className="relative flex min-w-0">
                 <div className="shrink-0" style={{ width: TIMELINE_GUTTER }} />
-
                 <div className="relative min-w-0 flex-1" style={cellBg}>
                   {!dayGrid &&
                     boundaries.map((x, i) => (
@@ -229,7 +291,7 @@ export function Timeline({
                     />
                   )}
 
-                  {/* 親バーから子タスクへつなぐ線 */}
+                  {/* 親タスクから子タスクへつなぐ線 */}
                   {b && childRows.length > 0 && (
                     <div
                       className="pointer-events-none absolute inset-x-0 top-1/2 z-10"
@@ -286,7 +348,7 @@ export function Timeline({
                         }}
                       />
                       <span
-                        className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap pl-2 text-xs text-muted"
+                        className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap pl-2 text-xs md:max-lg:text-sm lg:text-base text-muted"
                         style={{ left: `calc(${b.left + b.width}% + 0px)` }}
                       >
                         {r.progress}
@@ -298,7 +360,6 @@ export function Timeline({
             </div>
           );
         })}
-
         <div
           role="separator"
           aria-orientation="vertical"

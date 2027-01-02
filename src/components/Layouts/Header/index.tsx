@@ -76,7 +76,7 @@ export default function Header({
       <header className="sticky top-0 z-40 flex items-center border-b border-line bg-surface backdrop-blur p-4 px-6">
         <Link
           href="/"
-          className="font-bold text-2xl md:max-lg:text-2xl lg:text-3xl"
+          className="font-bold text-2xl md:max-lg:text-3xl lg:text-4xl"
         >
           Kakuta Log
         </Link>

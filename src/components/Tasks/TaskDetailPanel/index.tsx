@@ -26,13 +26,13 @@ export function TaskDetailPanel({ task }: { task: FlatTask }) {
   if (task.parentName) rows.splice(1, 0, ["親タスク", task.parentName]);
 
   return (
-    <div className="fade-in rounded-card border border-accent/50 bg-surface p-4">
-      <h4 className="mb-3 text-sm font-bold">{task.name}</h4>
-      <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1.5 text-sm">
+    <div className="fade-in rounded-card border border-accent/50 bg-surface p-2">
+      <h4 className="mb-3 font-bold lg:text-base">{task.name}</h4>
+      <dl className="grid grid-cols-[6rem_1fr] gap-x-2 gap-y-2.5">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
-            <dt className="text-xs text-muted">{k}</dt>
-            <dd>{v}</dd>
+            <dt className="text-muted lg:text-base">{k}</dt>
+            <dd className="text-base">{v}</dd>
           </div>
         ))}
       </dl>

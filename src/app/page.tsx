@@ -50,22 +50,29 @@ async function HomeContent() {
     <>
       <PageTitle sub="学習状況やタスクを確認できます">ホーム画面</PageTitle>
 
-      <SectionHeading id="output">アウトプットセクション</SectionHeading>
-      <OutputSummary result={outputs} today={today} />
+      <div className="mb-10 md:max-lg:mb-15 lg:mb-20">
+        <SectionHeading id="output">アウトプットセクション</SectionHeading>
+        <OutputSummary result={outputs} today={today} />
+      </div>
 
-      <SectionHeading id="learning-time-heading">直近の学習時間</SectionHeading>
-      <LearningSummary result={learn} today={today} />
+      <div className="mb-10 md:max-lg:mb-15 lg:mb-20">
+        <SectionHeading id="learning-time-heading">
+          直近の学習時間
+        </SectionHeading>
+        <LearningSummary result={learn} today={today} />
+      </div>
 
-      <SectionHeading id="activity">活動状況セクション</SectionHeading>
-      <GithubSection result={github} today={today} />
-      <LearnHeatSection result={learnActivity} today={today} />
+      <div className="mb-10 md:max-lg:mb-15 lg:mb-20">
+        <SectionHeading id="activity">活動状況セクション</SectionHeading>
+        <GithubSection result={github} today={today} />
+        <LearnHeatSection result={learnActivity} today={today} />
+      </div>
 
-      {/* 🔥🔥 タスクリスト 🔥🔥 */}
       {tasks && (
-        <>
-          <SectionHeading id="task-heading">タスク</SectionHeading>
+        <div className="mb-10 md:max-lg:mb-15 lg:mb-20">
+          <SectionHeading id="task-heading">タスクリスト</SectionHeading>
           <TaskGanttSection result={tasks} today={today} />
-        </>
+        </div>
       )}
     </>
   );
