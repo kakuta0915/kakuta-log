@@ -205,15 +205,6 @@ export function TaskGantt({
             />
           </div>
 
-          {/* デスクトップ用 */}
-          <aside className="hidden min-w-0 lg:sticky lg:top-20 lg:block lg:max-h-[calc(100dvh-72px)] lg:self-start lg:overflow-y-auto">
-            {selected ? (
-              <TaskDetailPanel task={selected} />
-            ) : (
-              <Hint>タスクをクリックすると詳細を表示します。</Hint>
-            )}
-          </aside>
-
           {selected && (
             <>
               {/* モバイル・タブレット用 */}
@@ -223,13 +214,12 @@ export function TaskGantt({
                 }`}
                 onClick={handleCloseDetail}
               />
-
               <aside
-                className={`task-detail-mobile fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-2xl border border-line bg-surface p-4 shadow-xl transition-transform duration-500 ease-in-out lg:hidden ${
+                className={`task-detail-mobile fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-2xl border border-line bg-surface px-3 py-2 shadow-xl transition-transform duration-500 ease-in-out lg:hidden ${
                   isClosing ? "translate-y-full" : "translate-y-0"
                 }`}
               >
-                <div className="mb-3 flex justify-end">
+                <div className="mb-2 flex justify-end">
                   <button
                     type="button"
                     onClick={handleCloseDetail}
@@ -242,6 +232,15 @@ export function TaskGantt({
               </aside>
             </>
           )}
+
+          {/* デスクトップ用 */}
+          <aside className="hidden min-w-0 lg:sticky lg:top-20 lg:block lg:max-h-[calc(100dvh-72px)] lg:self-start lg:overflow-y-auto">
+            {selected ? (
+              <TaskDetailPanel task={selected} />
+            ) : (
+              <Hint>タスクをクリックすると詳細を表示します。</Hint>
+            )}
+          </aside>
         </div>
       )}
 
