@@ -9,11 +9,11 @@ export function PageTitle({
   sub?: string;
 }) {
   return (
-    <div className="mb-6">
-      <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+    <div className="mb-7 md:max-lg:mb-8">
+      <h1 className="font-extrabold text-2xl md:max-lg:text-3xl lg:text-4xl">
         {children}
       </h1>
-      {sub && <p className="mt-1 text-sm text-muted">{sub}</p>}
+      {sub && <p className="mt-1 md:max-lg:mt-2 lg:mt-2 text-muted">{sub}</p>}
     </div>
   );
 }
